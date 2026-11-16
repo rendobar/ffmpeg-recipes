@@ -1,6 +1,6 @@
 # ffmpeg-api
 
-FFmpeg commands that were run on real footage, each one listed with what it produced. There are 44 recipes and 498 commands for cutting, converting, compressing, captioning and mixing audio, with the gotchas people hit and public input files to try every command on.
+FFmpeg commands for cutting, converting, compressing, captioning and mixing audio, each run on real footage and listed with what it produced. Every recipe has the gotchas people hit and public input files, so you can run each command yourself.
 
 ## Recipes
 

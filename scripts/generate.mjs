@@ -192,8 +192,6 @@ const commandCount = recipes.reduce(
 
 const readme = fs
   .readFileSync(path.join(ROOT, "scripts", "readme.template.md"), "utf8")
-  .replace("{{recipeCount}}", String(recipes.length))
-  .replace("{{commandCount}}", String(commandCount))
   .replace("{{toc}}", toc())
   .replace("{{api}}", api());
 const leftover = readme.match(/\{\{\w+\}\}/);
