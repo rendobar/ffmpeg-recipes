@@ -1,0 +1,13 @@
+{
+  "name": "ffmpeg-recipes",
+  "version": "1.0.0",
+  "description": "FFmpeg and ffprobe commands that were run on real footage and measured: convert, compress, trim, overlay, audio, frames, HLS and common FFmpeg errors.",
+  "author": {
+    "name": "Rendobar",
+    "url": "https://rendobar.com"
+  },
+  "homepage": "https://rendobar.com/ffmpeg/recipes/",
+  "repository": "https://github.com/rendobar/ffmpeg-recipes",
+  "license": "MIT",
+  "keywords": ["ffmpeg", "ffprobe", "video", "audio", "cheatsheet"]
+}

@@ -1,4 +1,5 @@
-// Builds README.md, recipes/*.md and recipes.json from the recipe data behind rendobar.com/ffmpeg/recipes/.
+// Builds README.md, recipes/*.md, recipes.json, llms.txt, llms-full.txt and skills/ffmpeg-recipes/ from the recipe
+// data behind rendobar.com/ffmpeg/recipes/. ERRORS.md and GLOSSARY.md are hand-written and only read here.
 //
 //   node scripts/generate.mjs <path to the recipes folder>
 //
@@ -12,6 +13,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://rendobar.com";
+const REPO = "rendobar/ffmpeg-recipes";
+const RAW = `https://raw.githubusercontent.com/${REPO}/main`;
+const SKILL_DIR = path.join(ROOT, "skills", "ffmpeg-recipes");
 const API_EXAMPLE = "trim-video";
 const NOT_RECIPES = new Set(["types.ts", "shared.ts", "index.ts"]);
 
@@ -156,18 +160,64 @@ function summary(lede) {
   return sentences[0].length < 40 && sentences[1] ? `${sentences[0]}${sentences[1]}` : sentences[0];
 }
 
-function toc() {
+// GitHub's heading anchor: lowercase, punctuation dropped, spaces to dashes.
+const ghAnchor = (heading) => heading.toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, "").replace(/ /g, "-");
+
+const byCategory = () =>
+  Object.entries(CATEGORY_LABELS)
+    .map(([key, label]) => [label, recipes.filter((r) => r.category === key)])
+    .filter(([, group]) => group.length);
+
+// README contents: one line per category, linking to each recipe's cheat sheet heading.
+function index() {
+  return byCategory()
+    .map(([label, group]) => `- **${label}:** ${group.map((r) => `[${r.short}](#${ghAnchor(r.short)})`).join(", ")}`)
+    .join("\n");
+}
+
+// Every recipe's answer commands with their measured result, grouped by category.
+function cheatsheet() {
   const out = [];
-  for (const [key, label] of Object.entries(CATEGORY_LABELS)) {
-    const group = recipes.filter((r) => r.category === key);
-    if (!group.length) continue;
+  for (const [label, group] of byCategory()) {
     out.push(`### ${label}`, "");
     for (const r of group) {
-      out.push(`- [${r.short}](recipes/${r.slug}.md): ${text(summary(r.lede), "readme")}`);
+      out.push(`#### ${r.short}`, "", text(summary(r.lede), "readme"), "");
+      for (const a of r.answer) {
+        out.push(`**${a.name}:** ${text(a.when, "readme")}`, "", fence(a.run.command), "", `Result: ${text(a.run.result, "readme")}`, "");
+      }
+      out.push(`[Variants, gotchas and test files](recipes/${r.slug}.md)`, "");
     }
-    out.push("");
   }
   return out.join("\n").trimEnd();
+}
+
+// The skill's recipe list: what each covers and the reference file to read.
+function skillIndex() {
+  return byCategory()
+    .map(([label, group]) =>
+      [`### ${label}`, "", ...group.map((r) => `- ${r.short}: \`references/${r.slug}.md\`. ${text(summary(r.lede), "recipe")}`)].join("\n"),
+    )
+    .join("\n\n");
+}
+
+// llms.txt (llmstxt.org): a title, a summary and links an agent can fetch.
+function llmsIndex() {
+  const out = [
+    "# FFmpeg recipes",
+    "",
+    `> ${recipes.length} FFmpeg recipes and ${commandCount} commands, each run on real footage with FFmpeg 8.0 and listed with the measured result.`,
+    "",
+    `Each recipe has answer commands, variants, gotchas and public input files. Everything in one file: ${RAW}/llms-full.txt`,
+    "",
+  ];
+  for (const [label, group] of byCategory()) {
+    out.push(`## ${label}`, "");
+    for (const r of group) out.push(`- [${r.short}](${RAW}/recipes/${r.slug}.md): ${text(summary(r.lede), "readme")}`);
+    out.push("");
+  }
+  out.push("## Optional", "", `- [Errors](${RAW}/ERRORS.md): FFmpeg error messages with their cause and fix`);
+  out.push(`- [Glossary](${RAW}/GLOSSARY.md): the flags the recipes use`, "");
+  return out.join("\n");
 }
 
 function api() {
@@ -190,12 +240,23 @@ const commandCount = recipes.reduce(
   0,
 );
 
-const readme = fs
-  .readFileSync(path.join(ROOT, "scripts", "readme.template.md"), "utf8")
-  .replace("{{toc}}", toc())
-  .replace("{{api}}", api());
-const leftover = readme.match(/\{\{\w+\}\}/);
-if (leftover) throw new Error(`readme.template.md: unfilled ${leftover[0]}`);
+// Fills every {{name}} in a template from vars and fails on one it can't fill.
+function fill(name, vars) {
+  return fs.readFileSync(path.join(ROOT, "scripts", name), "utf8").replace(/\{\{(\w+)\}\}/g, (_, key) => {
+    if (!(key in vars)) throw new Error(`${name}: no value for {{${key}}}`);
+    return vars[key];
+  });
+}
+
+const counts = { recipeCount: String(recipes.length), commandCount: String(commandCount) };
+const readme = fill("readme.template.md", { ...counts, repo: REPO, raw: RAW, index: index(), cheatsheet: cheatsheet(), api: api() });
+
+// Cheat sheet headings link from the contents, so two recipes must not share an anchor with each other or a section.
+const headings = [...readme.matchAll(/^#{1,4} (.+)$/gm)].map((m) => ghAnchor(m[1]));
+const clash = headings.filter((h, i) => headings.indexOf(h) !== i);
+if (clash.length) throw new Error(`README headings share an anchor: ${clash.join(", ")}`);
+
+const handWritten = ["ERRORS.md", "GLOSSARY.md"].map((f) => [f, fs.readFileSync(path.join(ROOT, f), "utf8")]);
 
 // ---------- write ----------
 
@@ -204,6 +265,25 @@ fs.rmSync(recipesDir, { recursive: true, force: true });
 fs.mkdirSync(recipesDir);
 for (const r of recipes) fs.writeFileSync(path.join(recipesDir, `${r.slug}.md`), recipePage(r));
 fs.writeFileSync(path.join(ROOT, "README.md"), readme);
+fs.writeFileSync(path.join(ROOT, "llms.txt"), llmsIndex());
+// The cheat sheet, glossary and errors in one file small enough to paste into a chat (~55 KB). Variants and gotchas
+// stay in the recipe files that llms.txt links. Relative links become raw URLs so they work outside GitHub.
+const absolute = (md) => md.replace(/\]\((?!https?:|#)([^)]+)\)/g, (_, href) => `](${RAW}/${href})`);
+const full = [
+  `# FFmpeg cheat sheet: tested recipes\n\n${recipes.length} recipes, each run on real footage with FFmpeg 8.0. Every answer command is listed with its measured result. Variants, gotchas and test files for each recipe: ${RAW}/llms.txt`,
+  `## Cheat sheet\n\n${cheatsheet()}`,
+  ...handWritten.map(([, body]) => body),
+];
+fs.writeFileSync(path.join(ROOT, "llms-full.txt"), `${absolute(full.join("\n\n---\n\n"))}\n`);
+
+// The skill: SKILL.md plus every recipe and both hand-written pages as references, links rewritten for one folder.
+fs.rmSync(SKILL_DIR, { recursive: true, force: true });
+fs.mkdirSync(path.join(SKILL_DIR, "references"), { recursive: true });
+fs.writeFileSync(path.join(SKILL_DIR, "SKILL.md"), fill("skill.template.md", { ...counts, index: skillIndex() }));
+for (const r of recipes) fs.writeFileSync(path.join(SKILL_DIR, "references", `${r.slug}.md`), recipePage(r));
+for (const [file, body] of handWritten) {
+  fs.writeFileSync(path.join(SKILL_DIR, "references", file), body.replaceAll("](recipes/", "]("));
+}
 
 // The data as JSON, for scripts/check.mjs and for anyone who wants the commands in code.
 const data = recipes.map(({ runOnRendobar, ...r }) => ({ ...r, url: `${SITE}/ffmpeg/recipes/${r.slug}/` }));

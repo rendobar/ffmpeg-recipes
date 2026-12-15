@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "rendobar",
+  "description": "Rendobar plugins for Claude Code.",
+  "owner": {
+    "name": "Rendobar",
+    "url": "https://rendobar.com"
+  },
+  "plugins": [
+    {
+      "name": "ffmpeg-recipes",
+      "description": "FFmpeg commands that were run on real footage and measured, with the common FFmpeg errors and their fixes.",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}
