@@ -43,9 +43,10 @@ function reset(dir, inputs) {
   for (const file of snapshot(dir).keys()) if (!keep.has(file)) fs.rmSync(file);
 }
 
-// An ffmpeg command must leave at least one new or changed non-empty file; ffprobe and commands ending in `-f null -` write none.
+// An ffmpeg command must leave at least one new or changed non-empty file. ffprobe and commands with `-f null -` are
+// exempt: they may write nothing (decode checks, first passes), so only their exit code counts.
 function wroteOutput(command, before, after) {
-  if (!/^ffmpeg\b|\bffmpeg -/.test(command) || /-f null -\s*$/.test(command)) return true;
+  if (!/^ffmpeg\b|\bffmpeg -/.test(command) || /-f null -(?=[\s;|&]|$)/.test(command)) return true;
   for (const [file, stamp] of after) if (before.get(file) !== stamp && !stamp.startsWith("0:")) return true;
   return false;
 }

@@ -2,7 +2,7 @@
 
 [![check](https://github.com/rendobar/ffmpeg-recipes/actions/workflows/check.yml/badge.svg)](https://github.com/rendobar/ffmpeg-recipes/actions/workflows/check.yml)
 
-44 FFmpeg recipes and 506 commands for converting, compressing, cutting, captioning and mixing audio. Each command was run on real footage and is listed with what it produced, such as the file size, the run time and a VMAF quality score. A weekly CI job reruns every answer and variant on the latest FFmpeg 8 and 9 builds.
+44 FFmpeg recipes and 506 commands for converting, compressing, cutting, captioning and mixing audio. Each command was run on real footage and is listed with what it produced, such as the file size, the run time and a VMAF quality score. A weekly CI job reruns the answers and variants on the latest FFmpeg 8 and 9 builds.
 
 - **Find a command:** use the [cheat sheet](#cheat-sheet) below, or press Ctrl+F.
 - **Fix an error:** [ERRORS.md](ERRORS.md) has FFmpeg error messages with their cause and fix.
@@ -1015,7 +1015,7 @@ The commands are written for a POSIX shell such as bash or zsh. FFmpeg asks befo
 
 ## Test
 
-`node scripts/check.mjs` downloads each recipe's inputs into a temp folder, runs its answer commands in bash with your local `ffmpeg`, and fails if a command exits with an error or writes no output. Add `--all` to run the variants too, or name recipes to run only those: `node scripts/check.mjs trim-video crop-video`. It needs Node 22.18 or newer and bash. CI runs `--all` every Monday on FFmpeg 8.1 and 9.1.
+`node scripts/check.mjs` downloads each recipe's inputs into a temp folder, runs its answer commands in bash with your local `ffmpeg`, and fails if a command exits with an error or writes no output. Add `--all` to run the variants too, or name recipes to run only those: `node scripts/check.mjs trim-video crop-video`. It needs Node 22.18 or newer and bash. CI runs `--all` every Monday on FFmpeg 8.1 and 9.1. Commands with known-broken inputs are listed in `SKIP` at the top of the script and printed with the reason.
 
 ## Run any of these as an API call
 
