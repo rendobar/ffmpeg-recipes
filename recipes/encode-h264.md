@@ -127,6 +127,8 @@ ffmpeg -i hev1.mp4 -c copy -tag:v hvc1 out.mp4
 
 Add `-sc_threshold 0` to turn scene-cut keyframes off. That gave exactly 15, every 2.000 s, which is what HLS and DASH segmenters need. The cost: 9.4 MB instead of 8.7 MB at the same CRF.
 
+[What a short keyframe interval costs](https://rendobar.com/blog/ffmpeg-keyframe-interval-cost/) measures the bytes each shorter GOP adds and the flags that keep HLS segments aligned.
+
 ## Inputs
 
 Public files, no account needed. Download them into one folder and run the commands there.

@@ -62,7 +62,7 @@ FFmpeg commands for cutting, converting, compressing, captioning and mixing audi
 
 - [Check a video for errors](recipes/check-video-corruption.md): Decode the whole file to nowhere: `ffmpeg -v warning -i in.mp4 -f null -`.
 - [Extract subtitles](recipes/extract-subtitles.md): Run `ffmpeg -i in.mkv -map 0:s:0 -c copy out.srt` to extract the first subtitle track from an MKV as an SRT file.
-- [Get video info](recipes/get-video-info.md): Use ffprobe, which ships with FFmpeg. `-show_entries` picks the fields, `-of csv=p=0` prints a bare value and `-of json` prints JSON.
+- [FFprobe video info](recipes/get-video-info.md): `ffprobe` is the inspection tool that ships with FFmpeg.
 - [Remove duplicate frames](recipes/remove-duplicate-frames.md): Run `-vf mpdecimate -fps_mode vfr` and copy the audio.
 - [Strip metadata](recipes/strip-metadata.md): `-map_metadata -1` drops the tags, `-map_chapters -1` drops the chapters, and `-c copy` keeps the video and audio untouched.
 
@@ -102,7 +102,7 @@ curl https://api.rendobar.com/jobs \
 With the `@rendobar/sdk` package:
 
 ```ts
-import { createClient } from "@rendobar/sdk";
+import { createClient, outputUrl } from "@rendobar/sdk";
 
 const rb = createClient({ apiKey: process.env.RENDOBAR_API_KEY });
 
@@ -116,7 +116,7 @@ const job = await rb.jobs.run({
   },
 });
 
-console.log(job.output.file.url);
+console.log(outputUrl(job));
 ```
 
 More on the [FFmpeg API](https://rendobar.com/ffmpeg/).

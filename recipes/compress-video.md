@@ -89,6 +89,8 @@ CRF 18 is often called visually lossless. On a file that is already compressed i
 
 Start at 23. Move to 28 if the file is still too big, and stop before 33, where VMAF fell below 85.
 
+[How much each CRF step saves](https://rendobar.com/blog/ffmpeg-crf-measured/) runs CRF 18 to 32 on a second clip and times each encode.
+
 ### How do I compress to a specific file size? <a id="target-size"></a>
 
 CRF cannot promise a size, so give the encoder a bitrate instead. Get the duration first:
@@ -111,6 +113,8 @@ ffmpeg -y -i in.mp4 -c:v libx264 -b:v 1472k -pass 1 -an -f null - && ffmpeg -y -
 
 The first pass reads the whole clip so the second can spend bits where the picture needs them. `-f null -` throws the first pass away without a platform path like `/dev/null` or `NUL`.
 
+Two-pass hits the size and says nothing about how the file looks. [Hitting a target file size with a quality floor](https://rendobar.com/blog/compress-video-target-size/) walks through a CRF search that keeps the size and scores each candidate with VMAF.
+
 ### Does a slower preset make a smaller file? <a id="preset"></a>
 
 At the same CRF the presets do not give the same quality, so compare size and score together. CRF 23 on the test clip:
@@ -122,6 +126,8 @@ At the same CRF the presets do not give the same quality, so compare size and sc
 - **veryslow:** 19.9 MB, VMAF 97.7. 7% smaller than medium at the same score.
 
 Slower presets bought a few percent at equal quality and took much longer. `ultrafast` made the biggest file of all, so never use it to make a file smaller.
+
+[All nine x264 presets at CRF 23](https://rendobar.com/blog/x264-presets-measured/) shows the same ultrafast cliff on a second clip, and that the middle presets do not shrink in order of effort.
 
 ### Should I lower the resolution to hit a size? <a id="resolution"></a>
 

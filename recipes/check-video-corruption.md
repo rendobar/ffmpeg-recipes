@@ -158,7 +158,7 @@ The pictures of each output are on the full page: [https://rendobar.com/ffmpeg/r
 
 ## Related
 
-- [Get video duration and info with ffprobe](get-video-info.md)
+- [FFprobe commands for video info, streams and JSON](get-video-info.md)
 - [Make an MP4 that plays everywhere with FFmpeg](web-playable-mp4.md)
 - [Convert MOV, MKV, WebM or AVI to MP4 with FFmpeg](convert-to-mp4.md)
 - [Split a video into parts with FFmpeg](split-video.md)

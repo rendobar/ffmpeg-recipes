@@ -136,6 +136,7 @@ The pictures of each output are on the full page: [https://rendobar.com/ffmpeg/r
 - [Normalize audio loudness with FFmpeg](normalize-audio.md)
 - [Mix two audio tracks with FFmpeg](mix-audio.md)
 - [Trim a video with FFmpeg](trim-video.md)
+- [Remove silence from audio and video with FFmpeg](remove-silence.md)
 
 ---
 

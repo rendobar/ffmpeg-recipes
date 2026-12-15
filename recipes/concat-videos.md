@@ -149,6 +149,7 @@ The pictures of each output are on the full page: [https://rendobar.com/ffmpeg/r
 - [Fade video in and out with FFmpeg](fade-in-out.md)
 - [Resize a video with FFmpeg](resize-video.md)
 - [Change video frame rate with FFmpeg](change-frame-rate.md)
+- [Create a blank video with FFmpeg](create-blank-video.md)
 
 ---
 

@@ -114,6 +114,8 @@ Tools that ignore the pixel aspect ratio show the same file squeezed. If you rea
 
 The default is bicubic. `flags=lanczos` keeps a little more fine detail when you shrink, which the 4x crops above show on the lashes and hair. It cost 2.1% more bytes at the same CRF on this clip, so for footage people watch closely it is worth adding.
 
+[lanczos vs bicubic and the other scaling flags](https://rendobar.com/blog/ffmpeg-scaling-flags-measured/) compares their file size and encode time on a 720p to 480p downscale.
+
 ## Inputs
 
 Public files, no account needed. Download them into one folder and run the commands there.

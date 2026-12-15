@@ -159,6 +159,7 @@ The pictures of each output are on the full page: [https://rendobar.com/ffmpeg/r
 - [Make an MP4 that plays everywhere with FFmpeg](web-playable-mp4.md)
 - [Trim a video with FFmpeg](trim-video.md)
 - [Merge and concatenate videos with FFmpeg](concat-videos.md)
+- [Convert MP4 to HLS with FFmpeg](mp4-to-hls.md)
 
 ---
 

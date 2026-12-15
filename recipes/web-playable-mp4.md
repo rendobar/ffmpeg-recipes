@@ -90,6 +90,8 @@ Because desktop Chrome forgives a lot. Chrome 157 on Windows played 5 s cuts of 
 
 Re-encoding does not fix this by itself. Without `-pix_fmt yuv420p`, libx264 kept the 10-bit 4:2:2 of in.mov and wrote High 4:2:2. Adding `-profile:v high` without it stops the encode with "high profile doesn't support 4:2:2". Set both.
 
+[yuv420p vs yuv444p](https://rendobar.com/blog/yuv420p-chroma-subsampling-cost/) compares the pixel formats on file size and on why the others fail in QuickTime and Safari.
+
 ### faststart or fragmented MP4? <a id="faststart-vs-frag"></a>
 
 Use `+faststart` for a file people download or stream from a URL. It rewrites the finished file once to move the index, so it needs to seek in its output.

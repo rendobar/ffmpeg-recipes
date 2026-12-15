@@ -531,6 +531,9 @@
           },
           {
             "result": "Runs and burns the subtitles. A relative path with no drive letter, like `subs.srt`, needs neither."
+          },
+          {
+            "p": "An `https` URL has the same colon problem. [Burning subtitles into a video with FFmpeg](/blog/ffmpeg-burn-subtitles/) covers the escaping for paths and URLs, the place most raw burn attempts in our job history broke."
           }
         ]
       }
@@ -540,7 +543,8 @@
         "add-text-to-video",
         "add-watermark",
         "remove-audio",
-        "convert-to-mp4"
+        "convert-to-mp4",
+        "extract-subtitles"
       ]
     },
     "credit": {
@@ -1035,6 +1039,18 @@
       }
     ],
     "gotchas": [
+      {
+        "id": "vf-overlay",
+        "q": "Why does overlay fail with Invalid argument under -vf?",
+        "body": [
+          {
+            "p": "`-vf` builds a filter graph with one input, the video it is attached to, and `overlay` needs two. Adding `-i logo.png` does not help, because `-vf` cannot see the second input. Every image watermark on this page uses `-filter_complex` with `[0:v]` and `[1:v]` labels for that reason."
+          },
+          {
+            "p": "[Why FFmpeg overlay fails under -vf](/blog/ffmpeg-watermark-video/) traces the failed watermark jobs behind that error and when `drawtext` is the right fit for `-vf`."
+          }
+        ]
+      },
       {
         "id": "loop-never-ends",
         "q": "Why does FFmpeg never finish when I add -loop 1 to the logo?",
@@ -1925,7 +1941,8 @@
       "recipes": [
         "change-video-speed",
         "video-to-frames",
-        "trim-video"
+        "trim-video",
+        "remove-duplicate-frames"
       ]
     },
     "credit": {
@@ -2725,6 +2742,9 @@
           },
           {
             "p": "Start at 23. Move to 28 if the file is still too big, and stop before 33, where VMAF fell below 85."
+          },
+          {
+            "p": "[How much each CRF step saves](/blog/ffmpeg-crf-measured/) runs CRF 18 to 32 on a second clip and times each encode."
           }
         ]
       },
@@ -2755,6 +2775,9 @@
           },
           {
             "p": "The first pass reads the whole clip so the second can spend bits where the picture needs them. `-f null -` throws the first pass away without a platform path like `/dev/null` or `NUL`."
+          },
+          {
+            "p": "Two-pass hits the size and says nothing about how the file looks. [Hitting a target file size with a quality floor](/blog/compress-video-target-size/) walks through a CRF search that keeps the size and scores each candidate with VMAF."
           }
         ]
       },
@@ -2776,6 +2799,9 @@
           },
           {
             "p": "Slower presets bought a few percent at equal quality and took much longer. `ultrafast` made the biggest file of all, so never use it to make a file smaller."
+          },
+          {
+            "p": "[All nine x264 presets at CRF 23](/blog/x264-presets-measured/) shows the same ultrafast cliff on a second clip, and that the middle presets do not shrink in order of effort."
           }
         ]
       },
@@ -3081,7 +3107,8 @@
         "trim-video",
         "fade-in-out",
         "resize-video",
-        "change-frame-rate"
+        "change-frame-rate",
+        "create-blank-video"
       ]
     },
     "credit": {
@@ -3590,7 +3617,8 @@
         "web-playable-mp4",
         "encode-h264",
         "add-subtitles",
-        "hls-to-mp4"
+        "hls-to-mp4",
+        "batch-convert-videos"
       ]
     },
     "credit": {
@@ -4722,6 +4750,9 @@
           },
           {
             "p": "Add `-sc_threshold 0` to turn scene-cut keyframes off. That gave exactly 15, every 2.000 s, which is what HLS and DASH segmenters need. The cost: 9.4 MB instead of 8.7 MB at the same CRF."
+          },
+          {
+            "p": "[What a short keyframe interval costs](/blog/ffmpeg-keyframe-interval-cost/) measures the bytes each shorter GOP adds and the flags that keep HLS segments aligned."
           }
         ]
       }
@@ -5616,11 +5647,11 @@
   {
     "slug": "get-video-info",
     "category": "inspect",
-    "title": "Get video duration and info with ffprobe",
-    "short": "Get video info",
-    "description": "Probe a video with ffprobe for duration, resolution, codec, fps, frame count and bitrate, as JSON or one value, with the real output of every command.",
-    "lede": "Use ffprobe, which ships with FFmpeg. `-show_entries` picks the fields, `-of csv=p=0` prints a bare value and `-of json` prints JSON. Every command below ran on the same 60-second clip, and each result is what it printed.",
-    "measured": "2026-11-15",
+    "title": "FFprobe commands for video info, streams and JSON",
+    "short": "FFprobe video info",
+    "description": "Get video info with ffprobe: duration, resolution, codec, frame count and bitrate as JSON or one value, each command run with its real output shown.",
+    "lede": "`ffprobe` is the inspection tool that ships with FFmpeg. It reads a file's container and stream headers and prints them without decoding the picture. `-show_format -show_streams -of json` prints everything as JSON, `-show_entries` picks the fields you name and `-of csv=p=0` prints a bare value. Every command below ran on the same 60-second clip, and each result is what it printed.",
+    "measured": "2026-11-19",
     "inputs": [
       {
         "name": "in.mp4",
@@ -5640,31 +5671,31 @@
     ],
     "answer": [
       {
-        "name": "One value",
-        "when": "You need one number in a script. It prints the value with no labels.",
+        "name": "Everything",
+        "when": "You want the whole report, or you do not know yet which fields you need.",
         "run": {
-          "slug": "duration",
-          "task": "Get the duration in seconds",
-          "command": "ffprobe -v error -show_entries format=duration -of csv=p=0 in.mp4",
-          "ms": 86,
-          "bytes": 11,
-          "result": "Prints `60.000000` and nothing else, ready for a script.",
+          "slug": "full",
+          "task": "Show the format and every stream as JSON",
+          "command": "ffprobe -v error -show_format -show_streams -of json in.mp4",
+          "ms": 64,
+          "bytes": 4568,
+          "result": "139 lines of JSON: a `streams` array, 37 keys for the video stream and 26 for the audio, then `format` with `duration` `60.000000`, `size` `17637003`, `bit_rate` `2351600` and the container tags.",
           "mode": "probe"
         },
         "facts": [
           {
-            "k": "Prints",
-            "v": "60.000000"
+            "k": "Sections",
+            "v": "streams, format"
           },
           {
-            "k": "Swap the field",
-            "v": "width, height, r_frame_rate"
+            "k": "Video stream",
+            "v": "37 keys"
           }
         ]
       },
       {
-        "name": "JSON",
-        "when": "You need several fields at once and will parse them in code.",
+        "name": "Chosen fields",
+        "when": "You know the fields your code reads. It prints those and nothing else.",
         "run": {
           "slug": "json",
           "task": "Get duration, size, codecs, resolution, fps and frame count as JSON",
@@ -5686,39 +5717,16 @@
         ]
       }
     ],
-    "proof": {
-      "title": "Width and height are the stored size",
-      "lede": "phone.mp4 reports `width=1280` and `height=720`. Its side data holds `rotation: 90`, and players turn it upright.",
-      "shots": [
-        {
-          "src": "https://cdn.rendobar.com/examples/get-video-info/phone-stored.jpg",
-          "width": 960,
-          "height": 540,
-          "alt": "A frame of phone.mp4 as stored in the file, 1280x720 and lying on its side",
-          "label": "As stored, -noautorotate",
-          "verdict": {
-            "text": "What width and height describe",
-            "ok": true
-          },
-          "figure": "1280x720",
-          "note": "The pixels in the file. ffprobe's `width` and `height` describe this picture."
-        },
-        {
-          "src": "https://cdn.rendobar.com/examples/get-video-info/phone-shown.jpg",
-          "width": 304,
-          "height": 540,
-          "alt": "The same frame of phone.mp4 turned upright, 720x1280, the way players show it",
-          "label": "As shown, after rotation",
-          "verdict": {
-            "text": "What viewers see",
-            "ok": true
-          },
-          "figure": "720x1280",
-          "note": "FFmpeg applies the rotation when it decodes, so a frame it writes from this file comes out 720x1280."
-        }
-      ]
-    },
     "tasks": [
+      {
+        "slug": "duration",
+        "task": "Get the duration in seconds",
+        "command": "ffprobe -v error -show_entries format=duration -of csv=p=0 in.mp4",
+        "ms": 86,
+        "bytes": 11,
+        "result": "Prints `60.000000` and nothing else, ready for a script. The video stream keeps its own duration, and [container vs stream duration in ffprobe](/blog/ffprobe-video-duration/) shows when the two disagree.",
+        "mode": "probe"
+      },
       {
         "slug": "resolution",
         "task": "Get the resolution as WIDTHxHEIGHT",
@@ -5774,6 +5782,24 @@
         "mode": "probe"
       },
       {
+        "slug": "audio",
+        "task": "Show only the audio streams",
+        "command": "ffprobe -v error -select_streams a -show_entries stream=index,codec_name,sample_rate,channels,channel_layout -of csv=p=0 in.mp4",
+        "ms": 61,
+        "bytes": 22,
+        "result": "Prints `1,aac,48000,2,stereo`: stream 1, AAC at 48000 Hz in two channels. `a` matches every audio stream, one line each, and `a:0` the first only.",
+        "mode": "probe"
+      },
+      {
+        "slug": "pixel-format",
+        "task": "Get the profile, pixel format and bit depth",
+        "command": "ffprobe -v error -select_streams v:0 -show_entries stream=profile,pix_fmt,bits_per_raw_sample -of csv=p=0 in.mp4",
+        "ms": 60,
+        "bytes": 16,
+        "result": "Prints `High,yuv420p,8`: H.264 High profile, 4:2:0 chroma, 8 bits per sample.",
+        "mode": "probe"
+      },
+      {
         "slug": "bitrate",
         "task": "Get the bitrate of the file and of each stream",
         "command": "ffprobe -v error -show_entries format=bit_rate:stream=codec_type,bit_rate -of csv=p=0 in.mp4",
@@ -5792,6 +5818,15 @@
         "mode": "probe"
       },
       {
+        "slug": "key-value",
+        "task": "Print fields as key=value lines",
+        "command": "ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of default=nw=1 in.mp4",
+        "ms": 58,
+        "bytes": 41,
+        "result": "Prints `codec_name=h264`, `width=1280` and `height=546` on three lines. `nw=1` drops the `[STREAM]` wrapper, so a shell loop can split each line at the `=`.",
+        "mode": "probe"
+      },
+      {
         "slug": "rotation",
         "task": "Get the rotation of a phone video",
         "command": "ffprobe -v error -select_streams v:0 -show_entries stream=width,height:stream_side_data=rotation -of json phone.mp4",
@@ -5802,6 +5837,72 @@
       }
     ],
     "gotchas": [
+      {
+        "id": "stdout",
+        "q": "Why does plain ffprobe print nothing to my script?",
+        "body": [
+          {
+            "p": "With no `-show_` flag and no `-show_entries`, ffprobe writes its summary to stderr and leaves stdout empty:"
+          },
+          {
+            "code": "ffprobe in.mp4"
+          },
+          {
+            "result": "0 bytes on stdout. The banner, `Duration: 00:01:00.00, start: 0.000000, bitrate: 2351 kb/s` and one line per stream all went to stderr, which a script reading stdout never sees."
+          },
+          {
+            "p": "Ask for a section and pick a writer, as every command on this page does, and the report lands on stdout. `-v error` then keeps stderr empty unless something is wrong."
+          }
+        ]
+      },
+      {
+        "id": "json-shape",
+        "q": "Why does the JSON have empty programs and stream_groups arrays?",
+        "body": [
+          {
+            "p": "ffprobe 8.0 adds both arrays, empty, when the command uses `-show_entries`. The chosen-fields command above printed them. The full report from `-show_format -show_streams` printed only `streams` and `format`. Read the keys you asked for and ignore the rest."
+          },
+          {
+            "p": "Most numbers arrive as strings. `duration`, `size`, `bit_rate` and `nb_frames` are quoted (`\"60.000000\"`), while `width`, `height`, `channels` and `nb_streams` are plain integers. Parse each field to the type you need."
+          },
+          {
+            "p": "[Picking an ffprobe output format](/blog/ffprobe-commands-compared/) runs json, csv, flat and default on one file, including what csv does with a comma inside a value."
+          }
+        ]
+      },
+      {
+        "id": "quiet",
+        "q": "Why does ffprobe return empty JSON and no error?",
+        "body": [
+          {
+            "p": "`-v quiet` hides the error along with the banner. On a text file renamed to fake.mp4:"
+          },
+          {
+            "code": "ffprobe -v quiet -show_format -show_streams -of json fake.mp4"
+          },
+          {
+            "result": "An empty object, `{}`, and exit code 1. Nothing says why."
+          },
+          {
+            "code": "ffprobe -v error -show_format -show_streams -of json fake.mp4"
+          },
+          {
+            "result": "The same empty object and exit code 1, and stderr says `moov atom not found` and `Invalid data found when processing input`."
+          },
+          {
+            "p": "To get the reason inside the JSON, add `-show_error`:"
+          },
+          {
+            "code": "ffprobe -v quiet -show_error -of json fake.mp4"
+          },
+          {
+            "result": "An `error` object with `code` -1094995529 and `string` `Invalid data found when processing input`."
+          },
+          {
+            "p": "Check the exit code before you parse anything, and use `-v error` in scripts so a bad file explains itself. [Validating uploads with ffprobe](/blog/ffprobe-validate-uploads/) turns these checks into one job that rejects a renamed file."
+          }
+        ]
+      },
       {
         "id": "frame-count",
         "q": "Which frame count should I trust?",
@@ -5848,6 +5949,9 @@
           },
           {
             "p": "The per-stream value is a tag: `-show_entries stream_tags=DURATION` printed `00:01:00.021000000`, as text."
+          },
+          {
+            "p": "On MP4s with sound the container and the video stream disagree too. [Container vs stream duration in ffprobe](/blog/ffprobe-video-duration/) measures that gap and says which number to cut against."
           }
         ]
       },
@@ -5888,8 +5992,28 @@
         ]
       }
     ],
+    "faqs": [
+      {
+        "q": "What is ffprobe used for?",
+        "a": "It tells you what a media file holds before you process it: the container, and each stream's codec, resolution, frame rate, duration, bitrate, language and rotation. Scripts call it to reject files that are not real video, to pick encoder settings and to find the timestamps to cut at. It changes nothing in the file."
+      },
+      {
+        "q": "Is ffprobe included with FFmpeg?",
+        "a": "Yes. ffprobe is built from the same source as ffmpeg and ships beside it, so a machine with FFmpeg has both. `ffprobe -version` printed `ffprobe version 8.0` on the machine that ran this page. A Rendobar [ffprobe job](/docs/jobs/ffprobe) needs no install on your side: it runs the same command on our machines."
+      },
+      {
+        "q": "Can ffprobe read a video from a URL?",
+        "a": "Yes. ffprobe opens http and https URLs and reads only the parts it needs. The duration command printed `60.000000` for this page's in.mp4 straight from its CDN address. A Rendobar ffprobe job takes the URL inside the command and probes it over the network the same way, and downloads the file first only when that fails, for example on a server that rejects range requests."
+      },
+      {
+        "q": "What does a Rendobar ffprobe job return?",
+        "a": "The sections your command asked for, as JSON in `output.data`. A command that leaves flags out gets `-v error`, JSON output and `-show_format -show_streams -show_chapters` added, so a bare URL returns the full report. With format and streams present the job adds a `summary`. For the 5-second sample clip it read h264 at 1280x720, 24 fps, rotation 0, not HDR, with AAC stereo at 48000 Hz. A csv or flat writer returns ffprobe's text as `stdout` instead."
+      }
+    ],
+    "tool": "media-info",
     "related": {
       "recipes": [
+        "check-video-corruption",
         "trim-video",
         "rotate-video",
         "change-frame-rate",
@@ -6193,7 +6317,8 @@
         "convert-to-mp4",
         "web-playable-mp4",
         "trim-video",
-        "concat-videos"
+        "concat-videos",
+        "mp4-to-hls"
       ]
     },
     "credit": {
@@ -6453,6 +6578,9 @@
           },
           {
             "p": "To make the file smaller, lower the frame rate. `-framerate 1` on the image input cut the file to 1.97 MB, since the encoder has 60 frames to write instead of 1500."
+          },
+          {
+            "p": "[What each x264 -tune value costs](/blog/ffmpeg-tune-presets-measured/) finds the same on moving footage, where `stillimage` added 24% to the file at CRF 23."
           }
         ]
       }
@@ -7397,6 +7525,7 @@
       "shots": [
         {
           "src": "https://cdn.rendobar.com/examples/mp4-to-gif/palette.gif",
+          "still": "https://cdn.rendobar.com/examples/mp4-to-gif/palette-still.webp",
           "width": 480,
           "height": 205,
           "alt": "Animated GIF made with palettegen and paletteuse: a hand reaching for the baby dragon on a rooftop, clean colours",
@@ -7410,6 +7539,7 @@
         },
         {
           "src": "https://cdn.rendobar.com/examples/mp4-to-gif/no-palette.gif",
+          "still": "https://cdn.rendobar.com/examples/mp4-to-gif/no-palette-still.webp",
           "width": 480,
           "height": 205,
           "alt": "Animated GIF made without a palette: the same shot covered in a coloured crosshatch",
@@ -7423,6 +7553,7 @@
         },
         {
           "src": "https://cdn.rendobar.com/examples/mp4-to-gif/64-colors.gif",
+          "still": "https://cdn.rendobar.com/examples/mp4-to-gif/64-colors-still.webp",
           "width": 480,
           "height": 205,
           "alt": "Animated GIF with 64 colours and Bayer dithering: the same shot with a faint regular pattern in the skin",
@@ -8066,7 +8197,8 @@
         "remove-audio",
         "normalize-audio",
         "mix-audio",
-        "trim-video"
+        "trim-video",
+        "remove-silence"
       ]
     },
     "credit": {
@@ -9700,6 +9832,9 @@
         "body": [
           {
             "p": "The default is bicubic. `flags=lanczos` keeps a little more fine detail when you shrink, which the 4x crops above show on the lashes and hair. It cost 2.1% more bytes at the same CRF on this clip, so for footage people watch closely it is worth adding."
+          },
+          {
+            "p": "[lanczos vs bicubic and the other scaling flags](/blog/ffmpeg-scaling-flags-measured/) compares their file size and encode time on a 720p to 480p downscale."
           }
         ]
       }
@@ -12040,6 +12175,9 @@
           },
           {
             "p": "Re-encoding does not fix this by itself. Without `-pix_fmt yuv420p`, libx264 kept the 10-bit 4:2:2 of in.mov and wrote High 4:2:2. Adding `-profile:v high` without it stops the encode with \"high profile doesn't support 4:2:2\". Set both."
+          },
+          {
+            "p": "[yuv420p vs yuv444p](/blog/yuv420p-chroma-subsampling-cost/) compares the pixel formats on file size and on why the others fail in QuickTime and Safari."
           }
         ]
       },

@@ -127,6 +127,8 @@ Not here. It tunes the encoder for detail in a picture that does not move. With 
 
 To make the file smaller, lower the frame rate. `-framerate 1` on the image input cut the file to 1.97 MB, since the encoder has 60 frames to write instead of 1500.
 
+[What each x264 -tune value costs](https://rendobar.com/blog/ffmpeg-tune-presets-measured/) finds the same on moving footage, where `stillimage` added 24% to the file at CRF 23.
+
 ## Inputs
 
 Public files, no account needed. Download them into one folder and run the commands there.

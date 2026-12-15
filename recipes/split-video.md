@@ -156,7 +156,7 @@ The pictures of each output are on the full page: [https://rendobar.com/ffmpeg/r
 - [Trim a video with FFmpeg](trim-video.md)
 - [Merge and concatenate videos with FFmpeg](concat-videos.md)
 - [Extract audio from a video with FFmpeg](extract-audio.md)
-- [Get video duration and info with ffprobe](get-video-info.md)
+- [FFprobe commands for video info, streams and JSON](get-video-info.md)
 
 ---
 

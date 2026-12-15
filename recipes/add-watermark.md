@@ -84,6 +84,12 @@ ffmpeg -i in.mp4 -i logo.png -filter_complex "[1:v]scale=96:-1[logo];[0:v][logo]
 
 ## Gotchas
 
+### Why does overlay fail with Invalid argument under -vf? <a id="vf-overlay"></a>
+
+`-vf` builds a filter graph with one input, the video it is attached to, and `overlay` needs two. Adding `-i logo.png` does not help, because `-vf` cannot see the second input. Every image watermark on this page uses `-filter_complex` with `[0:v]` and `[1:v]` labels for that reason.
+
+[Why FFmpeg overlay fails under -vf](https://rendobar.com/blog/ffmpeg-watermark-video/) traces the failed watermark jobs behind that error and when `drawtext` is the right fit for `-vf`.
+
 ### Why does FFmpeg never finish when I add -loop 1 to the logo? <a id="loop-never-ends"></a>
 
 A PNG input is one frame. `overlay` repeats the last frame of the logo until the video ends, so a still logo needs no `-loop` at all. With `-loop 1` the logo becomes an endless stream and `overlay` keeps going after the video runs out:

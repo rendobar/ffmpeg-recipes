@@ -153,7 +153,7 @@ The pictures of each output are on the full page: [https://rendobar.com/ffmpeg/r
 - [Change video frame rate with FFmpeg](change-frame-rate.md)
 - [Change video speed with FFmpeg](change-video-speed.md)
 - [Trim a video with FFmpeg](trim-video.md)
-- [Get video duration and info with ffprobe](get-video-info.md)
+- [FFprobe commands for video info, streams and JSON](get-video-info.md)
 
 ---
 

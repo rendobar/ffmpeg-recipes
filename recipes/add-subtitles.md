@@ -133,6 +133,8 @@ ffmpeg -i in.mp4 -vf "subtitles='D\:/rendobar/_recipe-media/cdn/add-subtitles/su
 
 **Result:** Runs and burns the subtitles. A relative path with no drive letter, like `subs.srt`, needs neither.
 
+An `https` URL has the same colon problem. [Burning subtitles into a video with FFmpeg](https://rendobar.com/blog/ffmpeg-burn-subtitles/) covers the escaping for paths and URLs, the place most raw burn attempts in our job history broke.
+
 ## Inputs
 
 Public files, no account needed. Download them into one folder and run the commands there.
@@ -160,6 +162,7 @@ The pictures of each output are on the full page: [https://rendobar.com/ffmpeg/r
 - [Add a watermark to a video with FFmpeg](add-watermark.md)
 - [Remove audio from a video with FFmpeg](remove-audio.md)
 - [Convert MOV, MKV, WebM or AVI to MP4 with FFmpeg](convert-to-mp4.md)
+- [Extract subtitles from MKV and MP4 with FFmpeg](extract-subtitles.md)
 
 ---
 

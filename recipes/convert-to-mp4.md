@@ -147,6 +147,7 @@ The pictures of each output are on the full page: [https://rendobar.com/ffmpeg/r
 - [Encode H.264 and H.265 with FFmpeg](encode-h264.md)
 - [Add subtitles to a video with FFmpeg](add-subtitles.md)
 - [Convert HLS m3u8 to MP4 with FFmpeg](hls-to-mp4.md)
+- [Batch convert all files in a folder with FFmpeg](batch-convert-videos.md)
 
 ---
 

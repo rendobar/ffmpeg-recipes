@@ -178,7 +178,7 @@ The pictures of each output are on the full page: [https://rendobar.com/ffmpeg/r
 ## Related
 
 - [Add subtitles to a video with FFmpeg](add-subtitles.md)
-- [Get video duration and info with ffprobe](get-video-info.md)
+- [FFprobe commands for video info, streams and JSON](get-video-info.md)
 - [Convert MOV, MKV, WebM or AVI to MP4 with FFmpeg](convert-to-mp4.md)
 - [Remove and edit metadata with FFmpeg](strip-metadata.md)
 

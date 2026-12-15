@@ -136,6 +136,7 @@ The pictures of each output are on the full page: [https://rendobar.com/ffmpeg/r
 - [Change video speed with FFmpeg](change-video-speed.md)
 - [Extract frames from a video with FFmpeg](video-to-frames.md)
 - [Trim a video with FFmpeg](trim-video.md)
+- [Remove duplicate frames with FFmpeg](remove-duplicate-frames.md)
 
 ---
 
