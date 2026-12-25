@@ -17,13 +17,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const recipes = JSON.parse(fs.readFileSync(path.join(ROOT, "recipes.json"), "utf8"));
 const TIMEOUT_MS = 10 * 60 * 1000;
 const WRAP = 'ffmpeg() { command ffmpeg -y -nostdin "$@"; }\n';
-// shortcut: commands whose inputs are known to be broken upstream, skipped with the reason printed; remove each
-// entry once the recipe data and its CDN files are fixed.
-const SKIP = {
-  "ffmpeg -i master.m3u8 -map 0:p:1 -c copy out.mp4": "v1.m3u8, the second variant master.m3u8 lists, is missing from the CDN",
-  "ffmpeg -i fmp4.m3u8 -c copy out.mp4": "init.mp4 and fmp4_0.m4s to fmp4_5.m4s, which fmp4.m3u8 lists, are missing from the CDN",
-  "ffmpeg -allowed_extensions m3u8,ts,key -i enc.m3u8 -c copy out.mp4": "enc.key and enc0.ts to enc5.ts, which enc.m3u8 lists, are missing from the CDN",
-};
 
 // Every file under dir with its size and modification time, to tell which files a command wrote.
 function snapshot(dir) {
@@ -71,18 +64,12 @@ console.log(version.stdout.split("\n")[0]);
 
 const failures = [];
 let count = 0;
-let skipped = 0;
 for (const recipe of chosen) {
   const commands = [...recipe.answer.map((a) => a.run.command), ...(all ? recipe.tasks.map((t) => t.command) : [])];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `ffmpeg-recipes-${recipe.slug}-`));
   try {
     await Promise.all(recipe.inputs.map((i) => download(i, dir)));
     for (const command of commands) {
-      if (SKIP[command]) {
-        skipped++;
-        console.log(`skip ${recipe.slug}: ${command} (${SKIP[command]})`);
-        continue;
-      }
       reset(dir, recipe.inputs);
       const before = snapshot(dir);
       const started = Date.now();
@@ -105,4 +92,4 @@ if (failures.length) {
   console.error(`\n${failures.length} of ${count} commands failed:\n\n${failures.join("\n\n")}`);
   process.exit(1);
 }
-console.log(`\nAll ${count} commands from ${chosen.length} recipes exited 0 and wrote their output${skipped ? `, ${skipped} skipped` : ""}.`);
+console.log(`\nAll ${count} commands from ${chosen.length} recipes exited 0 and wrote their output.`);
