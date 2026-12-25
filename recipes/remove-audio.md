@@ -1,8 +1,8 @@
 # Remove audio from a video with FFmpeg
 
-Add `-an` to drop the audio and `-c:v copy` to keep the video as it is. To remove only some tracks, select everything with `-map 0` and subtract what you do not want, like `-map -0:a:1`. Every command below ran on the same files, and the stream lists come from ffprobe.
+Add `-an` to drop the audio and `-c:v copy` to keep the video as it is. To remove only some tracks, select everything with `-map 0` and subtract what you do not want, like `-map -0:a:0`. Every command below ran on the same files, and the stream lists come from ffprobe.
 
-Measured 2026-11-15. Run times are the best of three runs with FFmpeg 8.0 on one desktop machine, so read them as relative.
+Measured 2026-12-19. Run times are the best of three runs with FFmpeg 8.0 on one desktop machine, so read them as relative.
 
 ## Answer
 
@@ -14,7 +14,7 @@ Drops every audio track and copies the video untouched.
 ffmpeg -i in.mp4 -an -c:v copy out.mp4
 ```
 
-**Result:** Video only. The video stream is identical to the input's (same md5). _(stream copy, 85 ms, 7.1 MB, 60 s long)_
+**Result:** Video only. The video stream is identical to the input's (same md5). _(stream copy, 50 ms, 7.1 MB, 60 s long)_
 
 - Video: Unchanged, same md5
 
@@ -26,7 +26,7 @@ Drops the audio and keeps every other stream, subtitles included.
 ffmpeg -i in.mkv -map 0 -map -0:a -c copy out.mkv
 ```
 
-**Result:** Both audio tracks gone. The video and the subtitle track are still there, copied. _(stream copy, 105 ms, 7.1 MB, 60.02 s long)_
+**Result:** Both audio tracks gone. The video and the subtitle track are still there, copied. _(stream copy, 60 ms, 7.1 MB, 60.02 s long)_
 
 - Left: Video and subtitles
 
@@ -38,7 +38,7 @@ ffmpeg -i in.mkv -map 0 -map -0:a -c copy out.mkv
 ffmpeg -i in.mkv -map 0:v -c copy out.mkv
 ```
 
-**Result:** Video only. The subtitles go too, which `-an` would have kept. _(stream copy, 89 ms, 7.1 MB, 60.02 s long)_
+**Result:** Video only. The subtitles go too, which `-an` would have kept. _(stream copy, 60 ms, 7.1 MB, 60.02 s long)_
 
 ### Remove one audio track <a id="task-drop-one"></a>
 
@@ -46,7 +46,15 @@ ffmpeg -i in.mkv -map 0:v -c copy out.mkv
 ffmpeg -i in.mkv -map 0 -map -0:a:0 -c copy -disposition:a:0 default out.mkv
 ```
 
-**Result:** The stereo AAC track is gone. The AC-3 track, now `0:a:0`, is marked default, and the subtitles stay. _(stream copy, 92 ms, 7.9 MB, 60.02 s long)_
+**Result:** The stereo AAC track is gone. The AC-3 track, now `0:a:0`, is marked default, and the subtitles stay. _(stream copy, 90 ms, 7.9 MB, 60.02 s long)_
+
+### Remove an audio track by its title <a id="task-by-title"></a>
+
+```sh
+ffmpeg -i in.mkv -map 0 -map "-0:a:m:title:Mono (AC-3)" -c copy out.mkv
+```
+
+**Result:** The track titled Mono (AC-3) is gone. The stereo AAC track stays default, with the video and the subtitles. _(stream copy, 100 ms, 8.4 MB, 60.03 s long)_
 
 ### Keep one audio track and drop the others <a id="task-keep-one"></a>
 
@@ -54,7 +62,7 @@ ffmpeg -i in.mkv -map 0 -map -0:a:0 -c copy -disposition:a:0 default out.mkv
 ffmpeg -i in.mkv -map 0:v -map 0:a:1 -c copy out.mkv
 ```
 
-**Result:** Video plus the second audio track, the mono AC-3. Nothing else. _(stream copy, 91 ms, 7.9 MB, 60.02 s long)_
+**Result:** Video plus the second audio track, the mono AC-3. Nothing else. _(stream copy, 80 ms, 7.9 MB, 60.02 s long)_
 
 ### Remove subtitles <a id="task-subtitles"></a>
 
@@ -62,7 +70,7 @@ ffmpeg -i in.mkv -map 0:v -map 0:a:1 -c copy out.mkv
 ffmpeg -i in.mkv -map 0 -map -0:s -c copy out.mkv
 ```
 
-**Result:** Video and both audio tracks, no subtitle track. _(stream copy, 94 ms, 9.2 MB, 60.03 s long)_
+**Result:** Video and both audio tracks, no subtitle track. _(stream copy, 110 ms, 9.2 MB, 60.03 s long)_
 
 ### Change the default audio track <a id="task-default-track"></a>
 
@@ -70,7 +78,15 @@ ffmpeg -i in.mkv -map 0 -map -0:s -c copy out.mkv
 ffmpeg -i in.mkv -map 0 -c copy -disposition:a:0 0 -disposition:a:1 default out.mkv
 ```
 
-**Result:** All streams kept. The AC-3 track is default now and the AAC track is not. _(stream copy, 97 ms, 9.2 MB, 60.03 s long)_
+**Result:** All streams kept. The AC-3 track is default now and the AAC track is not. _(stream copy, 110 ms, 9.2 MB, 60.03 s long)_
+
+### Remove audio and re-encode the video <a id="task-reencode"></a>
+
+```sh
+ffmpeg -i in.mp4 -an out.mp4
+```
+
+**Result:** Video only, but every frame was decoded and encoded again with libx264. The video stream's md5 no longer matches the input's. _(re-encode, 4.8 s, 7.3 MB, 60 s long)_
 
 ### Replace the audio with silence <a id="task-silent"></a>
 
@@ -78,7 +94,7 @@ ffmpeg -i in.mkv -map 0 -c copy -disposition:a:0 0 -disposition:a:1 default out.
 ffmpeg -i in.mp4 -f lavfi -i anullsrc=r=48000:cl=stereo -map 0:v -map 1:a -c:v copy -c:a aac -shortest out.mp4
 ```
 
-**Result:** A stereo AAC track of silence, 60.0 s like the video. For players or tools that expect an audio track. _(re-encode, 195 ms, 7.2 MB, 60 s long)_
+**Result:** A stereo AAC track of silence, 60.0 s like the video. For players or tools that expect an audio track. _(re-encode, 160 ms, 7.2 MB, 60 s long)_
 
 ### List the tracks before you pick <a id="task-list"></a>
 
@@ -86,7 +102,7 @@ ffmpeg -i in.mp4 -f lavfi -i anullsrc=r=48000:cl=stereo -map 0:v -map 1:a -c:v c
 ffprobe -v error -show_entries stream=index,codec_type,codec_name,channels:stream_tags=title:stream_disposition=default -of compact in.mkv
 ```
 
-**Result:** Four lines: h264 video at index 0, AAC stereo at 1 (default), AC-3 mono at 2, SubRip at 3. _(read-only, 70 ms)_
+**Result:** Four lines: h264 video at index 0, AAC stereo at 1 (default), AC-3 mono at 2, SubRip at 3. _(read-only, 17 ms)_
 
 ## Gotchas
 
@@ -94,7 +110,7 @@ ffprobe -v error -show_entries stream=index,codec_type,codec_name,channels:strea
 
 Both remove the audio. They differ in what else survives. On `in.mkv`:
 
-- `-an -c copy`: video and subtitles, the same bytes as `-map 0 -map -0:a`.
+- `-an -c copy`: video and subtitles, 7,136,551 bytes, the same size as `-map 0 -map -0:a`.
 - `-map 0 -map -0:a -c copy`: video and subtitles.
 - `-map 0:v -c copy`: video only.
 
@@ -126,7 +142,7 @@ Only if you leave out `-c:v copy`. FFmpeg then decodes and encodes every frame w
 ffmpeg -i in.mp4 -an out.mp4
 ```
 
-**Result:** Re-encoded with libx264: 7,288,731 bytes, and the video stream's md5 no longer matches the input. With `-c:v copy` the md5 matches.
+**Result:** Re-encoded with libx264: 7,288,717 bytes, and the video stream's md5 no longer matches the input. With `-c:v copy` the md5 matches.
 
 ## Inputs
 

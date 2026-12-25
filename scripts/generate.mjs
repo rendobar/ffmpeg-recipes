@@ -1,5 +1,6 @@
-// Builds README.md, recipes/*.md, recipes.json, llms.txt, llms-full.txt and skills/ffmpeg-recipes/ from the recipe
-// data behind rendobar.com/ffmpeg/recipes/. ERRORS.md and GLOSSARY.md are hand-written and only read here.
+// Builds README.md, SAMPLES.md, recipes/*.md, recipes.json, llms.txt, llms-full.txt and skills/ffmpeg-recipes/ from the
+// recipe data behind rendobar.com/ffmpeg/recipes/. ERRORS.md and GLOSSARY.md are hand-written and only read here.
+// It asks the CDN for the size of every sample file, so it needs a network connection and fails on a missing file.
 //
 //   node scripts/generate.mjs <path to the recipes folder>
 //
@@ -43,6 +44,25 @@ for (const file of fs.readdirSync(SRC).filter((f) => f.endsWith(".ts") && !NOT_R
 const slugs = new Set(recipes.map((r) => r.slug));
 for (const r of recipes) validate(r);
 
+// The general-purpose sample files, picked by hand. Every other sample is a recipe input.
+const SAMPLES = JSON.parse(fs.readFileSync(path.join(ROOT, "scripts", "samples.json"), "utf8"));
+
+// The size of every sample file, read from the CDN. A file that is not there stops the build, so no page links a 404.
+// "identity" because the CDN leaves Content-Length off a compressed response.
+const sizes = new Map();
+{
+  const urls = [...new Set([...SAMPLES, ...recipes.flatMap((r) => r.inputs)].map((i) => i.url))];
+  const next = async () => {
+    for (let url = urls.pop(); url; url = urls.pop()) {
+      const res = await fetch(url, { method: "HEAD", headers: { "accept-encoding": "identity" } });
+      const bytes = Number(res.headers.get("content-length"));
+      if (!res.ok || !bytes) throw new Error(`${url}: HTTP ${res.status}, ${bytes} bytes`);
+      sizes.set(url, bytes);
+    }
+  };
+  await Promise.all(Array.from({ length: 12 }, next));
+}
+
 // ---------- checks: fail on data the output cannot represent ----------
 
 function validate(r) {
@@ -71,6 +91,8 @@ function text(s, from) {
 }
 
 const fence = (code) => ["```sh", code, "```"].join("\n");
+// One curl call that downloads every input of a recipe under the name its commands use.
+const fetchBlock = (r) => fence(["curl --create-dirs", ...r.inputs.map((i) => `-o ${i.name} ${i.url}`)].join(" \\\n  "));
 const anchor = (id) => `<a id="${id}"></a>`;
 // The same ids the rendobar.com page uses, so a #fragment works on both.
 function taskId(run) {
@@ -132,8 +154,7 @@ function recipePage(r) {
     const what = text(i.what, from);
     out.push(`- [\`${i.name}\`](${i.url}): ${what}${/[.!?]$/.test(what) ? "" : "."}${via}`);
   }
-  const downloads = r.inputs.map((i) => `-o ${i.name} ${i.url}`);
-  out.push("", fence(["curl --create-dirs", ...downloads].join(" \\\n  ")), "");
+  out.push("", fetchBlock(r), "");
 
   const page = `${SITE}/ffmpeg/recipes/${r.slug}/`;
   out.push("## See the output", "", `The pictures of each output are on the full page: [${page}](${page})`, "");
@@ -175,18 +196,60 @@ function index() {
     .join("\n");
 }
 
-// Every recipe's answer commands with their measured result, grouped by category.
-function cheatsheet() {
+// Every recipe's answer commands with their measured result, grouped by category. The README also gets the curl call
+// that downloads each recipe's test files. llms-full.txt leaves it out to stay small enough to paste.
+function cheatsheet(withFiles = false) {
   const out = [];
   for (const [label, group] of byCategory()) {
     out.push(`### ${label}`, "");
     for (const r of group) {
       out.push(`#### ${r.short}`, "", text(summary(r.lede), "readme"), "");
+      if (withFiles) out.push("Get the test files:", "", fetchBlock(r), "");
       for (const a of r.answer) {
         out.push(`**${a.name}:** ${text(a.when, "readme")}`, "", fence(a.run.command), "", `Result: ${text(a.run.result, "readme")}`, "");
       }
       out.push(`[Variants, gotchas and test files](recipes/${r.slug}.md)`, "");
     }
+  }
+  return out.join("\n").trimEnd();
+}
+
+// README pictures: outputs of one recipe side by side, taken from its proof shots.
+const PICTURES = [
+  ["trim-video", "A cut that should start at 1:05", ["fast-raw.jpg", "exact.jpg"]],
+  ["compress-video", "One frame before and after compression", ["input.jpg", "crf28.jpg"]],
+];
+function pictures() {
+  return PICTURES.map(([slug, title, files]) => {
+    const r = recipes.find((x) => x.slug === slug);
+    const shots = files.map((f) => {
+      const shot = r?.proof?.shots.find((x) => x.src.endsWith(`/${f}`));
+      if (!shot) throw new Error(`README picture ${slug}/${f} is not one of the recipe's proof shots`);
+      return shot;
+    });
+    const row = (cell) => `| ${shots.map(cell).join(" | ")} |`;
+    return [
+      `**${title}**, from [${r.short}](recipes/${slug}.md):`,
+      "",
+      row((x) => text(x.label, "readme")),
+      row(() => "---"),
+      row((x) => `![${x.alt}](${x.src})`),
+      row((x) => [x.verdict?.text, x.figure].filter(Boolean).join(": ")),
+    ].join("\n");
+  }).join("\n\n");
+}
+
+// ---------- SAMPLES.md ----------
+
+const size = (url) => (sizes.get(url) < 1000 ? `${sizes.get(url)} B` : mb(sizes.get(url)));
+const sampleTable = (files) =>
+  ["| File | What it is | Size |", "|---|---|---|", ...files.map((i) => `| [\`${i.name ?? i.url.split("/").pop()}\`](${i.url}) | ${text(i.what, "readme")} | ${size(i.url)} |`)].join("\n");
+
+function samplesPage() {
+  const out = [];
+  for (const [label, group] of byCategory()) {
+    out.push(`### ${label}`, "");
+    for (const r of group) out.push(`#### [${r.short}](recipes/${r.slug}.md)`, "", sampleTable(r.inputs), "");
   }
   return out.join("\n").trimEnd();
 }
@@ -216,7 +279,8 @@ function llmsIndex() {
     out.push("");
   }
   out.push("## Optional", "", `- [Errors](${RAW}/ERRORS.md): FFmpeg error messages with their cause and fix`);
-  out.push(`- [Glossary](${RAW}/GLOSSARY.md): the flags the recipes use`, "");
+  out.push(`- [Glossary](${RAW}/GLOSSARY.md): the flags the recipes use`);
+  out.push(`- [Sample files](${RAW}/SAMPLES.md): public test videos, audio, images and subtitles with their URLs`, "");
   return out.join("\n");
 }
 
@@ -235,10 +299,8 @@ function api() {
   ].join("\n");
 }
 
-const commandCount = recipes.reduce(
-  (n, r) => n + r.answer.length + r.tasks.length + r.gotchas.flatMap((g) => g.body).filter((b) => "code" in b).length,
-  0,
-);
+// The answers and variants: the commands listed with a measured result, and the ones scripts/check.mjs reruns.
+const commandCount = recipes.reduce((n, r) => n + r.answer.length + r.tasks.length, 0);
 
 // Fills every {{name}} in a template from vars and fails on one it can't fill.
 function fill(name, vars) {
@@ -248,8 +310,19 @@ function fill(name, vars) {
   });
 }
 
-const counts = { recipeCount: String(recipes.length), commandCount: String(commandCount) };
-const readme = fill("readme.template.md", { ...counts, repo: REPO, raw: RAW, index: index(), cheatsheet: cheatsheet(), api: api() });
+const sampleCount = String(new Set([...SAMPLES, ...recipes.flatMap((r) => r.inputs)].map((i) => i.url)).size);
+const counts = { recipeCount: String(recipes.length), commandCount: String(commandCount), sampleCount };
+const readme = fill("readme.template.md", {
+  ...counts,
+  repo: REPO,
+  raw: RAW,
+  index: index(),
+  pictures: pictures(),
+  samples: sampleTable(SAMPLES),
+  cheatsheet: cheatsheet(true),
+  api: api(),
+});
+const samples = fill("samples.template.md", { ...counts, general: sampleTable(SAMPLES), byRecipe: samplesPage() });
 
 // Cheat sheet headings link from the contents, so two recipes must not share an anchor with each other or a section.
 const headings = [...readme.matchAll(/^#{1,4} (.+)$/gm)].map((m) => ghAnchor(m[1]));
@@ -265,6 +338,7 @@ fs.rmSync(recipesDir, { recursive: true, force: true });
 fs.mkdirSync(recipesDir);
 for (const r of recipes) fs.writeFileSync(path.join(recipesDir, `${r.slug}.md`), recipePage(r));
 fs.writeFileSync(path.join(ROOT, "README.md"), readme);
+fs.writeFileSync(path.join(ROOT, "SAMPLES.md"), samples);
 fs.writeFileSync(path.join(ROOT, "llms.txt"), llmsIndex());
 // The cheat sheet, glossary and errors in one file small enough to paste into a chat (~55 KB). Variants and gotchas
 // stay in the recipe files that llms.txt links. Relative links become raw URLs so they work outside GitHub.

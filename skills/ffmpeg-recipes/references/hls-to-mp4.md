@@ -27,7 +27,7 @@ The playlist is a master with several qualities and you want a specific one.
 ffmpeg -i master.m3u8 -map 0:p:1 -c copy out.mp4
 ```
 
-**Result:** The 640x272 rendition with its own audio, 864 frames. `0:p:1` is the second program, the second variant in the master. _(stream copy, 91 ms, 3.5 MB, 36.03 s long)_
+**Result:** The 640x272 rendition with its own audio, 864 frames. `0:p:1` is the second program, the second variant in the master. _(stream copy, 90 ms, 3.5 MB, 36.02 s long)_
 
 - Picked: 640x272, variant 2 of 2
 - Default pick: 1280x546, the highest
@@ -56,7 +56,7 @@ ffmpeg -i master.m3u8 -c copy out.mp4
 ffmpeg -i fmp4.m3u8 -c copy out.mp4
 ```
 
-**Result:** Same command, same 864 frames. FFmpeg reads `init.mp4` first, then the six `.m4s` segments. _(stream copy, 85 ms, 10.3 MB, 36 s long)_
+**Result:** Same command, same 864 frames. FFmpeg reads `init.mp4` first, then the six `.m4s` segments. _(stream copy, 94 ms, 10.3 MB, 36.01 s long)_
 
 ### Convert an AES-128 encrypted HLS playlist <a id="task-aes"></a>
 
@@ -64,7 +64,7 @@ ffmpeg -i fmp4.m3u8 -c copy out.mp4
 ffmpeg -allowed_extensions m3u8,ts,key -i enc.m3u8 -c copy out.mp4
 ```
 
-**Result:** Decrypted on the fly. The MP4 has the same MD5 as the one from the unencrypted playlist. _(stream copy, 89 ms, 10.3 MB, 36.03 s long)_
+**Result:** Decrypted on the fly. The MP4 has the same MD5 as the one from the unencrypted playlist. _(stream copy, 97 ms, 10.3 MB, 36.03 s long)_
 
 ### Convert with the aac_adtstoasc filter <a id="task-adtstoasc"></a>
 
@@ -124,16 +124,37 @@ The video with the highest resolution, wherever it sits in the list. We swapped 
 
 Public files, no account needed. Download them into one folder and run the commands there.
 
-- [`in.m3u8`](https://cdn.rendobar.com/examples/hls-to-mp4/in.m3u8): VOD playlist of 36 s of Sintel, six 6 s MPEG-TS segments (in0.ts to in5.ts), 1280x546, H.264 + AAC.
-- [`in0.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/in0.ts): Segment 1 of in.m3u8. Read through `in.m3u8`.
-- [`in1.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/in1.ts): Segment 2 of in.m3u8. Read through `in.m3u8`.
-- [`in2.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/in2.ts): Segment 3 of in.m3u8. Read through `in.m3u8`.
-- [`in3.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/in3.ts): Segment 4 of in.m3u8. Read through `in.m3u8`.
-- [`in4.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/in4.ts): Segment 5 of in.m3u8. Read through `in.m3u8`.
-- [`in5.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/in5.ts): Segment 6 of in.m3u8. Read through `in.m3u8`.
+- [`in.m3u8`](https://cdn.rendobar.com/examples/hls-to-mp4/in.m3u8): VOD playlist of 36 s of Sintel, six 6 s MPEG-TS segments (in0.ts to in5.ts), 1280x546, H.264 + AAC. Read through `master.m3u8`.
+- [`in0.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/in0.ts): Segment 1 of in.m3u8. Read through `in.m3u8`, `master.m3u8`.
+- [`in1.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/in1.ts): Segment 2 of in.m3u8. Read through `in.m3u8`, `master.m3u8`.
+- [`in2.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/in2.ts): Segment 3 of in.m3u8. Read through `in.m3u8`, `master.m3u8`.
+- [`in3.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/in3.ts): Segment 4 of in.m3u8. Read through `in.m3u8`, `master.m3u8`.
+- [`in4.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/in4.ts): Segment 5 of in.m3u8. Read through `in.m3u8`, `master.m3u8`.
+- [`in5.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/in5.ts): Segment 6 of in.m3u8. Read through `in.m3u8`, `master.m3u8`.
 - [`master.m3u8`](https://cdn.rendobar.com/examples/hls-to-mp4/master.m3u8): Master playlist with two variants: in.m3u8 (1280x546) and v1.m3u8 (640x272).
+- [`v1.m3u8`](https://cdn.rendobar.com/examples/hls-to-mp4/v1.m3u8): The 640x272 rendition, six 6 s MPEG-TS segments (v1_0.ts to v1_5.ts), H.264 + AAC. Read through `master.m3u8`.
+- [`v1_0.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/v1_0.ts): Segment 1 of v1.m3u8. Read through `master.m3u8`.
+- [`v1_1.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/v1_1.ts): Segment 2 of v1.m3u8. Read through `master.m3u8`.
+- [`v1_2.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/v1_2.ts): Segment 3 of v1.m3u8. Read through `master.m3u8`.
+- [`v1_3.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/v1_3.ts): Segment 4 of v1.m3u8. Read through `master.m3u8`.
+- [`v1_4.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/v1_4.ts): Segment 5 of v1.m3u8. Read through `master.m3u8`.
+- [`v1_5.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/v1_5.ts): Segment 6 of v1.m3u8. Read through `master.m3u8`.
 - [`fmp4.m3u8`](https://cdn.rendobar.com/examples/hls-to-mp4/fmp4.m3u8): The 1280x546 rendition with fragmented-MP4 segments: init.mp4 and fmp4_0.m4s to fmp4_5.m4s.
+- [`init.mp4`](https://cdn.rendobar.com/examples/hls-to-mp4/init.mp4): Initialization segment of fmp4.m3u8. Read through `fmp4.m3u8`.
+- [`fmp4_0.m4s`](https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_0.m4s): Segment 1 of fmp4.m3u8. Read through `fmp4.m3u8`.
+- [`fmp4_1.m4s`](https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_1.m4s): Segment 2 of fmp4.m3u8. Read through `fmp4.m3u8`.
+- [`fmp4_2.m4s`](https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_2.m4s): Segment 3 of fmp4.m3u8. Read through `fmp4.m3u8`.
+- [`fmp4_3.m4s`](https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_3.m4s): Segment 4 of fmp4.m3u8. Read through `fmp4.m3u8`.
+- [`fmp4_4.m4s`](https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_4.m4s): Segment 5 of fmp4.m3u8. Read through `fmp4.m3u8`.
+- [`fmp4_5.m4s`](https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_5.m4s): Segment 6 of fmp4.m3u8. Read through `fmp4.m3u8`.
 - [`enc.m3u8`](https://cdn.rendobar.com/examples/hls-to-mp4/enc.m3u8): The 1280x546 rendition encrypted with AES-128, key in enc.key next to it.
+- [`enc.key`](https://cdn.rendobar.com/examples/hls-to-mp4/enc.key): The 16-byte AES-128 key enc.m3u8 points at. Read through `enc.m3u8`.
+- [`enc0.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/enc0.ts): Segment 1 of enc.m3u8. Read through `enc.m3u8`.
+- [`enc1.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/enc1.ts): Segment 2 of enc.m3u8. Read through `enc.m3u8`.
+- [`enc2.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/enc2.ts): Segment 3 of enc.m3u8. Read through `enc.m3u8`.
+- [`enc3.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/enc3.ts): Segment 4 of enc.m3u8. Read through `enc.m3u8`.
+- [`enc4.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/enc4.ts): Segment 5 of enc.m3u8. Read through `enc.m3u8`.
+- [`enc5.ts`](https://cdn.rendobar.com/examples/hls-to-mp4/enc5.ts): Segment 6 of enc.m3u8. Read through `enc.m3u8`.
 
 ```sh
 curl --create-dirs \
@@ -145,8 +166,29 @@ curl --create-dirs \
   -o in4.ts https://cdn.rendobar.com/examples/hls-to-mp4/in4.ts \
   -o in5.ts https://cdn.rendobar.com/examples/hls-to-mp4/in5.ts \
   -o master.m3u8 https://cdn.rendobar.com/examples/hls-to-mp4/master.m3u8 \
+  -o v1.m3u8 https://cdn.rendobar.com/examples/hls-to-mp4/v1.m3u8 \
+  -o v1_0.ts https://cdn.rendobar.com/examples/hls-to-mp4/v1_0.ts \
+  -o v1_1.ts https://cdn.rendobar.com/examples/hls-to-mp4/v1_1.ts \
+  -o v1_2.ts https://cdn.rendobar.com/examples/hls-to-mp4/v1_2.ts \
+  -o v1_3.ts https://cdn.rendobar.com/examples/hls-to-mp4/v1_3.ts \
+  -o v1_4.ts https://cdn.rendobar.com/examples/hls-to-mp4/v1_4.ts \
+  -o v1_5.ts https://cdn.rendobar.com/examples/hls-to-mp4/v1_5.ts \
   -o fmp4.m3u8 https://cdn.rendobar.com/examples/hls-to-mp4/fmp4.m3u8 \
-  -o enc.m3u8 https://cdn.rendobar.com/examples/hls-to-mp4/enc.m3u8
+  -o init.mp4 https://cdn.rendobar.com/examples/hls-to-mp4/init.mp4 \
+  -o fmp4_0.m4s https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_0.m4s \
+  -o fmp4_1.m4s https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_1.m4s \
+  -o fmp4_2.m4s https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_2.m4s \
+  -o fmp4_3.m4s https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_3.m4s \
+  -o fmp4_4.m4s https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_4.m4s \
+  -o fmp4_5.m4s https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_5.m4s \
+  -o enc.m3u8 https://cdn.rendobar.com/examples/hls-to-mp4/enc.m3u8 \
+  -o enc.key https://cdn.rendobar.com/examples/hls-to-mp4/enc.key \
+  -o enc0.ts https://cdn.rendobar.com/examples/hls-to-mp4/enc0.ts \
+  -o enc1.ts https://cdn.rendobar.com/examples/hls-to-mp4/enc1.ts \
+  -o enc2.ts https://cdn.rendobar.com/examples/hls-to-mp4/enc2.ts \
+  -o enc3.ts https://cdn.rendobar.com/examples/hls-to-mp4/enc3.ts \
+  -o enc4.ts https://cdn.rendobar.com/examples/hls-to-mp4/enc4.ts \
+  -o enc5.ts https://cdn.rendobar.com/examples/hls-to-mp4/enc5.ts
 ```
 
 ## See the output

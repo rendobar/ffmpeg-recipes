@@ -5,7 +5,7 @@ description: FFmpeg and ffprobe commands that were run on real footage and measu
 
 # FFmpeg recipes
 
-44 recipes, each run with FFmpeg 8.0 on real footage. Each file in `references/` holds the measured answer commands, variants, gotchas and public test inputs for one task.
+45 recipes, each run with FFmpeg 8.0 on real footage. Each file in `references/` holds the measured answer commands, variants, gotchas and public test inputs for one task.
 
 ## How to answer
 
@@ -62,9 +62,9 @@ description: FFmpeg and ffprobe commands that were run on real footage and measu
 
 ### Audio
 
-- Add audio to a video: `references/add-audio-to-video.md`. Name both files, then pick the streams: `-map 0:v -map 1:a` keeps the video of the first file and the audio of the second.
+- Add audio to a video: `references/add-audio-to-video.md`. Run `ffmpeg -i in.mp4 -i audio.m4a -map 0:v -map 1:a -c copy -shortest out.mp4`.
 - Convert audio formats: `references/convert-audio-format.md`. Name the encoder and a quality: `-c:a libmp3lame -q:a 2` turns WAV, FLAC or M4A into a variable-bitrate MP3, and the tags come across on their own.
-- Extract audio: `references/extract-audio.md`. Add `-vn` to drop the video and `-c:a copy` to keep the audio exactly as it is, in a file type that fits its codec (`.m4a` for the AAC inside most MP4 files).
+- Extract audio: `references/extract-audio.md`. Run `ffmpeg -i in.mp4 -vn -c:a copy out.m4a`.
 - Mix audio tracks: `references/mix-audio.md`. Lower the music with `volume`, then mix it with the dialogue using `amix=inputs=2:duration=first:normalize=0`.
 - Mute a section: `references/mute-audio-section.md`. Set `volume=0` with an `enable` range in seconds, `between(t,17,19.5)`, and copy the video with `-c:v copy`.
 - Normalize audio: `references/normalize-audio.md`. Run `loudnorm` with a target, add `-ar 48000`, and keep the picture with `-c:v copy`.
@@ -76,5 +76,6 @@ description: FFmpeg and ffprobe commands that were run on real footage and measu
 - Check a video for errors: `references/check-video-corruption.md`. Decode the whole file to nowhere: `ffmpeg -v warning -i in.mp4 -f null -`.
 - Extract subtitles: `references/extract-subtitles.md`. Run `ffmpeg -i in.mkv -map 0:s:0 -c copy out.srt` to extract the first subtitle track from an MKV as an SRT file.
 - FFprobe video info: `references/get-video-info.md`. `ffprobe` is the inspection tool that ships with FFmpeg.
+- Make FFmpeg quieter: `references/quiet-ffmpeg-output.md`. Put `-loglevel error` before the input. A command that works then prints nothing, and one that fails still prints why.
 - Remove duplicate frames: `references/remove-duplicate-frames.md`. Run `-vf mpdecimate -fps_mode vfr` and copy the audio.
 - Strip metadata: `references/strip-metadata.md`. `-map_metadata -1` drops the tags, `-map_chapters -1` drops the chapters, and `-c copy` keeps the video and audio untouched.

@@ -2,12 +2,31 @@
 
 [![check](https://github.com/rendobar/ffmpeg-recipes/actions/workflows/check.yml/badge.svg)](https://github.com/rendobar/ffmpeg-recipes/actions/workflows/check.yml)
 
-44 FFmpeg recipes and 506 commands for converting, compressing, cutting, captioning and mixing audio. Each command was run on real footage and is listed with what it produced, such as the file size, the run time and a VMAF quality score. A weekly CI job reruns the answers and variants on the latest FFmpeg 8 and 9 builds.
+45 FFmpeg recipes with 376 tested commands for converting, compressing, cutting, captioning and mixing audio. Each command was run on real footage and is listed with what it produced, such as the file size, the run time and a VMAF quality score. A weekly CI job reruns them on the latest FFmpeg 8 and 9 builds. The test files are public, so you can run every command as written.
 
 - **Find a command:** use the [cheat sheet](#cheat-sheet) below, or press Ctrl+F.
 - **Fix an error:** [ERRORS.md](ERRORS.md) has FFmpeg error messages with their cause and fix.
 - **Look up a flag:** [GLOSSARY.md](GLOSSARY.md) explains `-c copy`, `-crf`, `-ss`, `-map` and the other flags the recipes use.
+- **Get a test file:** [SAMPLES.md](SAMPLES.md) lists 170 public sample videos, audio files, images and subtitles.
 - **Use it with an LLM or agent:** [see below](#use-it-with-an-llm-or-agent).
+
+## What a result looks like
+
+Frames from two measured outputs. Each recipe's page on rendobar.com shows the rest.
+
+**A cut that should start at 1:05**, from [Trim a video](recipes/trim-video.md):
+
+| -c copy, -ss before -i | Re-encode, -ss before -i |
+| --- | --- |
+| ![First frame stored in the stream-copied cut: timecode 1:00.000, frame 1440](https://cdn.rendobar.com/examples/trim-video/fast-raw.jpg) | ![First frame of the re-encoded cut: timecode 1:05.000, frame 1560](https://cdn.rendobar.com/examples/trim-video/exact.jpg) |
+| Starts on the keyframe before: 1:00 | Starts on the frame you asked for: 1:05 |
+
+**One frame before and after compression**, from [Compress a video](recipes/compress-video.md):
+
+| in.mp4 | -crf 28 |
+| --- | --- |
+| ![Alley with stone blocks and the girl, from the uncompressed input](https://cdn.rendobar.com/examples/compress-video/input.jpg) | ![The same alley frame after CRF 28, texture on the stones mostly intact](https://cdn.rendobar.com/examples/compress-video/crf28.jpg) |
+| 34.6 MB | Hard to tell apart at a glance: 11.9 MB |
 
 ## Contents
 
@@ -16,7 +35,7 @@
 - **Text, logos and fades:** [Add subtitles](#add-subtitles), [Add text to a video](#add-text-to-a-video), [Add a watermark](#add-a-watermark), [Fade in and out](#fade-in-and-out), [Picture in picture](#picture-in-picture)
 - **Frames, images and GIFs:** [Image and audio to video](#image-and-audio-to-video), [Images to video](#images-to-video), [MP4 to GIF](#mp4-to-gif), [Extract a thumbnail](#extract-a-thumbnail), [Extract frames](#extract-frames), [Contact sheet](#contact-sheet)
 - **Audio:** [Add audio to a video](#add-audio-to-a-video), [Convert audio formats](#convert-audio-formats), [Extract audio](#extract-audio), [Mix audio tracks](#mix-audio-tracks), [Mute a section](#mute-a-section), [Normalize audio](#normalize-audio), [Remove audio](#remove-audio), [Remove silence](#remove-silence)
-- **Inspect and clean up:** [Check a video for errors](#check-a-video-for-errors), [Extract subtitles](#extract-subtitles), [FFprobe video info](#ffprobe-video-info), [Remove duplicate frames](#remove-duplicate-frames), [Strip metadata](#strip-metadata)
+- **Inspect and clean up:** [Check a video for errors](#check-a-video-for-errors), [Extract subtitles](#extract-subtitles), [FFprobe video info](#ffprobe-video-info), [Make FFmpeg quieter](#make-ffmpeg-quieter), [Remove duplicate frames](#remove-duplicate-frames), [Strip metadata](#strip-metadata)
 
 ## Use it with an LLM or agent
 
@@ -31,13 +50,54 @@
 - **Other agents that read `SKILL.md` files:** copy [`skills/ffmpeg-recipes/`](skills/ffmpeg-recipes/) into the agent's skills folder.
 - **Code:** [`recipes.json`](recipes.json) holds every recipe as data.
 
+## Sample files
+
+Public test files on `cdn.rendobar.com`. They need no account, so use them in your own commands, tests, tutorials and bug reports. FFmpeg reads a URL the same way as a local file:
+
+```sh
+ffmpeg -i https://cdn.rendobar.com/samples/sintel-720p-20s.mp4 -t 5 -c copy clip.mp4
+```
+
+| File | What it is | Size |
+|---|---|---|
+| [`sintel-720p-20s.mp4`](https://cdn.rendobar.com/samples/sintel-720p-20s.mp4) | 20 s, 1280x720, 24 fps, H.264 and AAC stereo | 6.4 MB |
+| [`sintel-360p-10s.mp4`](https://cdn.rendobar.com/samples/sintel-360p-10s.mp4) | 10 s, 640x360, 24 fps, H.264 and AAC stereo | 1.9 MB |
+| [`sintel-1920x818-10s.mp4`](https://cdn.rendobar.com/samples/sintel-1920x818-10s.mp4) | 10 s, 1920x818, 24 fps, H.264 and AAC stereo | 13.2 MB |
+| [`sintel-vertical-720x1280-8s.mp4`](https://cdn.rendobar.com/samples/sintel-vertical-720x1280-8s.mp4) | 8.5 s cropped to 9:16, 720x1280, 24 fps, H.264 and AAC stereo | 2.9 MB |
+| [`sintel-1280x546-40s.mp4`](https://cdn.rendobar.com/samples/sintel-1280x546-40s.mp4) | The first 40 s of the film, 1280x546, 24 fps, H.264 and AAC stereo | 7.8 MB |
+| [`sintel-1280x546-40s.srt`](https://cdn.rendobar.com/samples/sintel-1280x546-40s.srt) | English subtitles for that 40 s clip, 10 cues, SubRip in UTF-8 | 656 B |
+| [`sintel-1280x546-30s.webm`](https://cdn.rendobar.com/samples/sintel-1280x546-30s.webm) | 30 s, 1280x546, 24 fps, VP9 and Opus | 2.0 MB |
+| [`master.m3u8`](https://cdn.rendobar.com/examples/hls-to-mp4/master.m3u8) | HLS master playlist: 36 s in two renditions, 1280x546 and 640x272, as 6 s MPEG-TS segments | 267 B |
+| [`sintel-soundtrack-20s.wav`](https://cdn.rendobar.com/samples/sintel-soundtrack-20s.wav) | 20 s of the soundtrack, 16-bit PCM WAV, 48 kHz stereo | 3.8 MB |
+| [`sintel-soundtrack-20s.mp3`](https://cdn.rendobar.com/samples/sintel-soundtrack-20s.mp3) | The same 20 s as MP3 at 192 kb/s | 482 KB |
+| [`sintel-dialogue-60s.mp3`](https://cdn.rendobar.com/samples/sintel-dialogue-60s.mp3) | 60 s of dialogue, MP3 at 128 kb/s, 48 kHz stereo | 961 KB |
+| [`sintel-frame-1280x720.jpg`](https://cdn.rendobar.com/samples/sintel-frame-1280x720.jpg) | One frame of the film, 1280x720 JPEG | 163 KB |
+| [`sintel-frame-1280x546.png`](https://cdn.rendobar.com/samples/sintel-frame-1280x546.png) | One frame of the film, 1280x546 PNG | 849 KB |
+| [`rendobar-mark-512.png`](https://cdn.rendobar.com/samples/rendobar-mark-512.png) | The Rendobar mark, white on transparent, 512x512 RGBA PNG, for overlay tests | 13 KB |
+
+[SAMPLES.md](SAMPLES.md) lists all 170 files, grouped by recipe. The footage is Sintel by the Blender Foundation, CC BY 3.0, so keep that credit when you publish something made from these files.
+
 ## Cheat sheet
+
+Each recipe starts with one `curl` call that downloads its test files. Run it in an empty folder, then run the commands there.
 
 ### Convert and compress
 
 #### Batch convert a folder
 
 FFmpeg converts one file per command, so wrap it in a bash `for` loop.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o shaman.mp4 https://cdn.rendobar.com/examples/batch-convert-videos/shaman.mp4 \
+  -o rooftops.mp4 https://cdn.rendobar.com/examples/batch-convert-videos/rooftops.mp4 \
+  -o alley.mp4 https://cdn.rendobar.com/examples/batch-convert-videos/alley.mp4 \
+  -o girl.mp4 https://cdn.rendobar.com/examples/batch-convert-videos/girl.mp4 \
+  -o dragon.mov https://cdn.rendobar.com/examples/batch-convert-videos/dragon.mov \
+  -o more/scales.mp4 https://cdn.rendobar.com/examples/batch-convert-videos/more/scales.mp4
+```
 
 **Quick:** One line for a folder you convert once. Writes every output into out/.
 
@@ -61,6 +121,13 @@ Result: The same 4 MP3s, byte for byte. Run it again and it converts nothing, be
 
 Re-encode with `-crf 28`. Higher CRF means a smaller file and a softer picture, and on the test clip 28 cut the size to a third.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/compress-video/in.mp4
+```
+
 **Smaller:** You want a smaller file and the exact size does not matter.
 
 ```sh
@@ -82,6 +149,16 @@ Result: 7.91 MB, under the 8 MB line. VMAF 89.7. The bitrate is 8 MB over 40 s, 
 #### Convert to MP4
 
 If the file already holds H.264 or H.265 video and AAC audio, run `ffmpeg -i in.mov -c copy out.mp4`.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mov https://cdn.rendobar.com/examples/convert-to-mp4/in.mov \
+  -o in.webm https://cdn.rendobar.com/examples/convert-to-mp4/in.webm \
+  -o in.mkv https://cdn.rendobar.com/examples/convert-to-mp4/in.mkv \
+  -o in.avi https://cdn.rendobar.com/examples/convert-to-mp4/in.avi
+```
 
 **Remux:** The codecs already fit MP4. Nothing is re-encoded, so nothing is lost.
 
@@ -105,6 +182,14 @@ Result: VP9 became H.264 and Opus became AAC at 128 kb/s. 3.2 MB out of a 2.0 MB
 
 Run `ffmpeg -i in.mp4 -c:v libvpx-vp9 -crf 31 -b:v 0 -row-mt 1 -c:a libopus out.webm`.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/convert-to-webm/in.mp4 \
+  -o logo.png https://cdn.rendobar.com/examples/convert-to-webm/logo.png
+```
+
 **VP9:** The usual WebM. Smaller than H.264 at the same quality.
 
 ```sh
@@ -126,6 +211,13 @@ Result: VMAF 97.7, level with VP9, in 4.3 MB of video: 41% smaller than the VP9 
 #### Encode H.264 and H.265
 
 For H.264, run `ffmpeg -i in.mp4 -c:v libx264 -crf 23 -c:a copy out.mp4`.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/encode-h264/in.mp4
+```
 
 **H.264:** Plays on every device. CRF 23 and the default `medium` preset are a sound start.
 
@@ -149,6 +241,43 @@ Result: VMAF 94.9 at 4.1 MB. The video track is tagged `hvc1`. Without the flag 
 
 Run `ffmpeg -i in.m3u8 -c copy out.mp4`.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.m3u8 https://cdn.rendobar.com/examples/hls-to-mp4/in.m3u8 \
+  -o in0.ts https://cdn.rendobar.com/examples/hls-to-mp4/in0.ts \
+  -o in1.ts https://cdn.rendobar.com/examples/hls-to-mp4/in1.ts \
+  -o in2.ts https://cdn.rendobar.com/examples/hls-to-mp4/in2.ts \
+  -o in3.ts https://cdn.rendobar.com/examples/hls-to-mp4/in3.ts \
+  -o in4.ts https://cdn.rendobar.com/examples/hls-to-mp4/in4.ts \
+  -o in5.ts https://cdn.rendobar.com/examples/hls-to-mp4/in5.ts \
+  -o master.m3u8 https://cdn.rendobar.com/examples/hls-to-mp4/master.m3u8 \
+  -o v1.m3u8 https://cdn.rendobar.com/examples/hls-to-mp4/v1.m3u8 \
+  -o v1_0.ts https://cdn.rendobar.com/examples/hls-to-mp4/v1_0.ts \
+  -o v1_1.ts https://cdn.rendobar.com/examples/hls-to-mp4/v1_1.ts \
+  -o v1_2.ts https://cdn.rendobar.com/examples/hls-to-mp4/v1_2.ts \
+  -o v1_3.ts https://cdn.rendobar.com/examples/hls-to-mp4/v1_3.ts \
+  -o v1_4.ts https://cdn.rendobar.com/examples/hls-to-mp4/v1_4.ts \
+  -o v1_5.ts https://cdn.rendobar.com/examples/hls-to-mp4/v1_5.ts \
+  -o fmp4.m3u8 https://cdn.rendobar.com/examples/hls-to-mp4/fmp4.m3u8 \
+  -o init.mp4 https://cdn.rendobar.com/examples/hls-to-mp4/init.mp4 \
+  -o fmp4_0.m4s https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_0.m4s \
+  -o fmp4_1.m4s https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_1.m4s \
+  -o fmp4_2.m4s https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_2.m4s \
+  -o fmp4_3.m4s https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_3.m4s \
+  -o fmp4_4.m4s https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_4.m4s \
+  -o fmp4_5.m4s https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_5.m4s \
+  -o enc.m3u8 https://cdn.rendobar.com/examples/hls-to-mp4/enc.m3u8 \
+  -o enc.key https://cdn.rendobar.com/examples/hls-to-mp4/enc.key \
+  -o enc0.ts https://cdn.rendobar.com/examples/hls-to-mp4/enc0.ts \
+  -o enc1.ts https://cdn.rendobar.com/examples/hls-to-mp4/enc1.ts \
+  -o enc2.ts https://cdn.rendobar.com/examples/hls-to-mp4/enc2.ts \
+  -o enc3.ts https://cdn.rendobar.com/examples/hls-to-mp4/enc3.ts \
+  -o enc4.ts https://cdn.rendobar.com/examples/hls-to-mp4/enc4.ts \
+  -o enc5.ts https://cdn.rendobar.com/examples/hls-to-mp4/enc5.ts
+```
+
 **Copy:** The playlist lists the segments directly. Every segment is copied, nothing is re-encoded.
 
 ```sh
@@ -171,6 +300,15 @@ Result: The 640x272 rendition with its own audio, 864 frames. `0:p:1` is the sec
 
 Run `ffmpeg -i in.mp4 -c copy -hls_time 6 -hls_playlist_type vod out.m3u8` to turn an MP4 into an HLS playlist and `.ts` segments without re-encoding.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/mp4-to-hls/in.mp4 \
+  -o enc.keyinfo https://cdn.rendobar.com/examples/mp4-to-hls/enc.keyinfo \
+  -o enc.key https://cdn.rendobar.com/examples/mp4-to-hls/enc.key
+```
+
 **Fast:** Copies the streams, so it finishes at once. Segment lengths follow the keyframes already in the MP4.
 
 ```sh
@@ -192,6 +330,15 @@ Result: 10 segments of exactly 6.000 s each and a playlist with `#EXT-X-TARGETDU
 #### Web-playable MP4
 
 Encode with `-c:v libx264 -profile:v high -pix_fmt yuv420p -c:a aac -movflags +faststart`.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/web-playable-mp4/in.mp4 \
+  -o in.mov https://cdn.rendobar.com/examples/web-playable-mp4/in.mov \
+  -o odd.mp4 https://cdn.rendobar.com/examples/web-playable-mp4/odd.mp4
+```
 
 **Fix in place:** The file is already H.264 and AAC and only needs to start faster. No re-encode.
 
@@ -217,6 +364,14 @@ Result: H.264 High at level 3.1, 8-bit 4:2:0, AAC at 128 kb/s, moov at byte 40. 
 
 Split the video in two. Scale one copy to fill the whole frame, crop it and blur it, scale the other to fit, then overlay it in the middle.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/blurred-background-video/in.mp4 \
+  -o vertical.mp4 https://cdn.rendobar.com/examples/blurred-background-video/vertical.mp4
+```
+
 **To 9:16:** A landscape video for Shorts, Reels or TikTok.
 
 ```sh
@@ -238,6 +393,14 @@ Result: 1920x1080. The 720x1280 phone clip is scaled to 608x1080 in the centre, 
 #### Change frame rate
 
 Use `-vf fps=30`. FFmpeg repeats or drops frames to hit the new rate and the video keeps its length and speed.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/change-frame-rate/in.mp4 \
+  -o in60.mp4 https://cdn.rendobar.com/examples/change-frame-rate/in60.mp4
+```
 
 **Same length:** Normal playback at a new rate, for a platform or an edit timeline.
 
@@ -261,6 +424,13 @@ Result: All 240 frames, none added or dropped, now 8.0 s long. `atempo=1.25` spe
 
 Divide the timestamps with `setpts` to change the picture speed, and set `atempo` to the same factor so the sound keeps up.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/change-video-speed/in.mp4
+```
+
 **Faster:** Speed up picture and sound together. The voice keeps its pitch.
 
 ```sh
@@ -282,6 +452,19 @@ Result: 40.01 s with sound. All 480 frames, each held twice as long, so the file
 #### Merge videos
 
 Write the files into `list.txt` as `file 'a.mp4'` lines and run `ffmpeg -f concat -i list.txt -c copy out.mp4`.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o a.mp4 https://cdn.rendobar.com/examples/concat-videos/a.mp4 \
+  -o b.mp4 https://cdn.rendobar.com/examples/concat-videos/b.mp4 \
+  -o phone.mp4 https://cdn.rendobar.com/examples/concat-videos/phone.mp4 \
+  -o mute.mp4 https://cdn.rendobar.com/examples/concat-videos/mute.mp4 \
+  -o list.txt https://cdn.rendobar.com/examples/concat-videos/list.txt \
+  -o list-mixed.txt https://cdn.rendobar.com/examples/concat-videos/list-mixed.txt \
+  -o list-find.txt https://cdn.rendobar.com/examples/concat-videos/list-find.txt
+```
 
 **Fast:** Every clip came from the same camera or the same encoder settings. Nothing is re-encoded.
 
@@ -305,6 +488,15 @@ Result: 14.0 s at 1280x546, 24 fps, AAC 48 kHz stereo. The vertical clip sits in
 
 Use `-f lavfi -i color=c=black:s=1920x1080:r=30` for the picture, `-f lavfi -i anullsrc` for silent audio and `-t` for the length.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/create-blank-video/in.mp4 \
+  -o mute.mp4 https://cdn.rendobar.com/examples/create-blank-video/mute.mp4 \
+  -o Inter.ttf https://cdn.rendobar.com/examples/create-blank-video/Inter.ttf
+```
+
 **Black:** Black with silent audio at any size, frame rate and length you type.
 
 ```sh
@@ -326,6 +518,14 @@ Result: 5.0 s of black at in.mp4's 1280x546 and 24 fps, 120 frames, with 48 kHz 
 #### Crop a video
 
 Use `-vf crop=w:h:x:y`. The first two numbers are the size to keep, the last two are where its top-left corner sits.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/crop-video/in.mp4 \
+  -o letterbox.mp4 https://cdn.rendobar.com/examples/crop-video/letterbox.mp4
+```
 
 **Region:** You know the exact rectangle to keep, in pixels.
 
@@ -349,6 +549,16 @@ Result: 306x546, full height, starting 640 px in where the girl stands. `ih*9/16
 
 Put `-stream_loop` before `-i`: `-stream_loop 3` plays the file four times, `-stream_loop -1` forever until `-t` or `-shortest` stops it.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o clip.mp4 https://cdn.rendobar.com/examples/loop-video/clip.mp4 \
+  -o voice.m4a https://cdn.rendobar.com/examples/loop-video/voice.m4a \
+  -o in.mp4 https://cdn.rendobar.com/examples/loop-video/in.mp4 \
+  -o bed.m4a https://cdn.rendobar.com/examples/loop-video/bed.m4a
+```
+
 **Fast:** Copies the clip as many times as you ask. Each pass comes out 21 ms long.
 
 ```sh
@@ -370,6 +580,13 @@ Result: Four plays, video exactly 16.000 s. The passes start at 4.000, 8.000 and
 #### Resize a video
 
 Use `-vf scale=1280:-2`. FFmpeg sets the width to 1280 and picks the height that keeps the shape, rounded to an even number so H.264 accepts it.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/resize-video/in.mp4
+```
 
 **Keep shape:** You want a smaller (or larger) copy and the height can be whatever fits.
 
@@ -393,6 +610,14 @@ Result: 1280x720. The picture is 1280x545 in the middle, with black bars above a
 
 Use `-vf transpose=1` to turn the picture 90 degrees clockwise, or `transpose=2` for counterclockwise.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/rotate-video/in.mp4 \
+  -o phone.mp4 https://cdn.rendobar.com/examples/rotate-video/phone.mp4
+```
+
 **Re-encode:** The rotation must hold in every player, editor and upload pipeline.
 
 ```sh
@@ -414,6 +639,14 @@ Result: Still 1280x546 inside, with a rotation of -90 in the header. Chrome play
 #### Split a video
 
 Use the segment muxer. `-f segment -segment_time 25` with `-c copy` writes numbered parts in one pass, each starting on a keyframe.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/split-video/in.mp4 \
+  -o chapters.mp4 https://cdn.rendobar.com/examples/split-video/chapters.mp4
+```
 
 **Fast:** Instant and lossless. Each part starts on a keyframe, so lengths follow the keyframes.
 
@@ -437,6 +670,17 @@ Result: Five parts of 25, 25, 25, 25 and 20 s, starting on frames 0, 600, 1200, 
 
 Use `hstack` for side by side, `vstack` for top and bottom and `xstack` for a grid.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o a.mp4 https://cdn.rendobar.com/examples/stack-videos/a.mp4 \
+  -o b.mp4 https://cdn.rendobar.com/examples/stack-videos/b.mp4 \
+  -o c.mp4 https://cdn.rendobar.com/examples/stack-videos/c.mp4 \
+  -o d.mp4 https://cdn.rendobar.com/examples/stack-videos/d.mp4 \
+  -o phone.mp4 https://cdn.rendobar.com/examples/stack-videos/phone.mp4
+```
+
 **Same size:** The clips share a height. Nothing to prepare.
 
 ```sh
@@ -458,6 +702,13 @@ Result: 794x272 at a steady 24 fps. The vertical clip is scaled to 154x272 and h
 #### Trim a video
 
 Put `-ss` before `-i`. Add `-c copy` for an instant cut that starts on the nearest keyframe, or re-encode for a cut that starts on the exact frame.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/trim-video/in.mp4
+```
 
 **Fast:** Instant and lossless. Starts on the nearest keyframe, which players hide.
 
@@ -483,13 +734,23 @@ Result: Starts on frame 1560, exactly 1:05.000, and runs exactly 30.000 s.
 
 For a track viewers can turn off, mux the SRT in with `-c copy -c:s mov_text`.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/add-subtitles/in.mp4 \
+  -o subs.srt https://cdn.rendobar.com/examples/add-subtitles/subs.srt \
+  -o in.mkv https://cdn.rendobar.com/examples/add-subtitles/in.mkv \
+  -o Inter.ttf https://cdn.rendobar.com/examples/add-subtitles/Inter.ttf
+```
+
 **Soft:** Viewers can switch the subtitles on and off. No re-encode.
 
 ```sh
 ffmpeg -i in.mp4 -i subs.srt -map 0 -map 1 -c copy -c:s mov_text -metadata:s:s:0 language=eng out.mp4
 ```
 
-Result: Video and audio copied, a third stream of `mov_text` tagged `eng` and on by default. The file grew by 1,219 bytes.
+Result: Video and audio copied, a third stream of `mov_text` tagged `eng` and on by default.
 
 **Burned in:** The text has to show everywhere, including players and sites with no subtitle support.
 
@@ -504,6 +765,15 @@ Result: All ten lines drawn into the picture in white with a black outline. The 
 #### Add text to a video
 
 Use the `drawtext` filter with a font file, the text, a size, a colour and a position: `x=(w-tw)/2` centers it.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/add-text-to-video/in.mp4 \
+  -o Inter.ttf https://cdn.rendobar.com/examples/add-text-to-video/Inter.ttf \
+  -o text.txt https://cdn.rendobar.com/examples/add-text-to-video/text.txt
+```
 
 **Centered:** A title or label in the middle of the frame.
 
@@ -527,6 +797,17 @@ Result: The line sits 48 px above the bottom on a half-transparent black box wit
 
 Feed the logo in as a second input and draw it with `overlay=W-w-24:H-h-24` for the bottom-right corner with a 24 px margin.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/add-watermark/in.mp4 \
+  -o logo.png https://cdn.rendobar.com/examples/add-watermark/logo.png \
+  -o logo.jpg https://cdn.rendobar.com/examples/add-watermark/logo.jpg \
+  -o photo.jpg https://cdn.rendobar.com/examples/add-watermark/photo.jpg \
+  -o Inter.ttf https://cdn.rendobar.com/examples/add-watermark/Inter.ttf
+```
+
 **Fixed size:** You know the video size and want the logo at an exact pixel size.
 
 ```sh
@@ -549,6 +830,15 @@ Result: The logo is 128 px wide, a tenth of the 1280 px frame, at 60% opacity. T
 
 Use `fade` for the picture and `afade` for the sound, with `d` for the length and `st` for the start time.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/fade-in-out/in.mp4 \
+  -o a.mp4 https://cdn.rendobar.com/examples/fade-in-out/a.mp4 \
+  -o b.mp4 https://cdn.rendobar.com/examples/fade-in-out/b.mp4
+```
+
 **Fade in:** The clip should start from black. Nothing to work out.
 
 ```sh
@@ -570,6 +860,14 @@ Result: In from black over 0 to 1 s, out to black over 9 to 10 s, sound faded in
 #### Picture in picture
 
 For picture in picture, scale the second video with `scale` and place it on the first with `overlay=W-w-24:H-h-24` for the bottom-right corner.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o main.mp4 https://cdn.rendobar.com/examples/picture-in-picture/main.mp4 \
+  -o inset.mp4 https://cdn.rendobar.com/examples/picture-in-picture/inset.mp4
+```
 
 **Corner:** The inset plays from the start in the bottom-right corner.
 
@@ -595,6 +893,15 @@ Result: The corner is empty until 0:05.000, then the inset plays from its first 
 
 Loop the image with `-loop 1`, add the audio as a second input and stop at the end of the audio with `-shortest`.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o cover.jpg https://cdn.rendobar.com/examples/image-to-video/cover.jpg \
+  -o art.png https://cdn.rendobar.com/examples/image-to-video/art.png \
+  -o audio.mp3 https://cdn.rendobar.com/examples/image-to-video/audio.mp3
+```
+
 **Fast:** Keeps the audio as it is. The MP3 goes into the MP4 untouched.
 
 ```sh
@@ -616,6 +923,24 @@ Result: 60.00 s of picture and 60.00 s of AAC sound. Routing both streams throug
 #### Images to video
 
 Name your images `img001.png`, `img002.png` and so on, set how long each one shows with `-framerate`, and add `-pix_fmt yuv420p` so the video plays everywhere.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o img001.png https://cdn.rendobar.com/examples/images-to-video/img001.png \
+  -o img002.png https://cdn.rendobar.com/examples/images-to-video/img002.png \
+  -o img003.png https://cdn.rendobar.com/examples/images-to-video/img003.png \
+  -o img004.png https://cdn.rendobar.com/examples/images-to-video/img004.png \
+  -o img005.png https://cdn.rendobar.com/examples/images-to-video/img005.png \
+  -o img006.png https://cdn.rendobar.com/examples/images-to-video/img006.png \
+  -o list.txt https://cdn.rendobar.com/examples/images-to-video/list.txt \
+  -o list-plain.txt https://cdn.rendobar.com/examples/images-to-video/list-plain.txt \
+  -o odd001.png https://cdn.rendobar.com/examples/images-to-video/odd001.png \
+  -o odd002.png https://cdn.rendobar.com/examples/images-to-video/odd002.png \
+  -o odd003.png https://cdn.rendobar.com/examples/images-to-video/odd003.png \
+  -o music.m4a https://cdn.rendobar.com/examples/images-to-video/music.m4a
+```
 
 **Sequence:** Every image shows for the same time. Set it with -framerate: 1 is one second each, 1/2 is two.
 
@@ -639,6 +964,13 @@ Result: 10.000 s. Slides change at exactly 3, 4, 6, 7 and 8 s, and the last one 
 
 Cut the clip with `-ss` and `-t`, lower the frame rate and width, and build a palette from the clip itself with `palettegen` and `paletteuse` in one command.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/mp4-to-gif/in.mp4
+```
+
 **Best quality:** The default choice. A palette made from your clip, error-diffusion dithering, no colour cast.
 
 ```sh
@@ -660,6 +992,13 @@ Result: Same size and frame rate, 64 colours, 35% smaller than the 256-colour GI
 #### Extract a thumbnail
 
 Put `-ss` before `-i`, then `-frames:v 1` and `-q:v 2` for a sharp JPEG: `ffmpeg -ss 65 -i in.mp4 -frames:v 1 -q:v 2 out.jpg`.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/video-thumbnail/in.mp4
+```
 
 **At a time:** You know the moment you want. Exact to the frame and only decodes from the keyframe before it.
 
@@ -683,6 +1022,13 @@ Result: Frame 1488 (1:02.000), the dragon on the roof. The filter scored all 240
 
 Use the `fps` filter with a numbered file name: `ffmpeg -i in.mp4 -vf fps=1:round=up -q:v 2 frame_%04d.jpg`.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/video-to-frames/in.mp4
+```
+
 **Per second:** A frame at each second, for previews, datasets or picking a still.
 
 ```sh
@@ -704,6 +1050,14 @@ Result: 2880 JPEGs, one per frame, 336 MB from a 30 MB video.
 #### Contact sheet
 
 Sample frames with `fps` or `select`, shrink them with `scale`, and lay them out with `tile`: `ffmpeg -i in.mp4 -vf "fps=1/10,scale=320:-2,tile=4x3" -frames:v 1 -q:v 2 out.jpg`.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/video-to-images-grid/in.mp4 \
+  -o Inter.ttf https://cdn.rendobar.com/examples/video-to-images-grid/Inter.ttf
+```
 
 **Quick:** A preview of the whole video in one image.
 
@@ -727,7 +1081,18 @@ Result: 1300x424 with a 4 px gap and border. Frames from the middle of each 10 s
 
 #### Add audio to a video
 
-Name both files, then pick the streams: `-map 0:v -map 1:a` keeps the video of the first file and the audio of the second.
+Run `ffmpeg -i in.mp4 -i audio.m4a -map 0:v -map 1:a -c copy -shortest out.mp4`.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/add-audio-to-video/in.mp4 \
+  -o audio.m4a https://cdn.rendobar.com/examples/add-audio-to-video/audio.m4a \
+  -o audio.wav https://cdn.rendobar.com/examples/add-audio-to-video/audio.wav \
+  -o audio.mp3 https://cdn.rendobar.com/examples/add-audio-to-video/audio.mp3 \
+  -o silent.mp4 https://cdn.rendobar.com/examples/add-audio-to-video/silent.mp4
+```
 
 **Fast:** The new audio is AAC or MP3. Both streams are copied, so nothing changes in quality.
 
@@ -751,6 +1116,15 @@ Result: Video copied, WAV encoded to AAC. 30.0 s long, with sound for the first 
 
 Name the encoder and a quality: `-c:a libmp3lame -q:a 2` turns WAV, FLAC or M4A into a variable-bitrate MP3, and the tags come across on their own.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.wav https://cdn.rendobar.com/examples/convert-audio-format/in.wav \
+  -o in.flac https://cdn.rendobar.com/examples/convert-audio-format/in.flac \
+  -o in.m4a https://cdn.rendobar.com/examples/convert-audio-format/in.m4a
+```
+
 **MP3:** The usual choice. `-q:a 2` sets a quality and lets the bitrate follow the sound.
 
 ```sh
@@ -771,7 +1145,15 @@ Result: All seven tags written as ID3v2.3, and the cover is the original JPEG, b
 
 #### Extract audio
 
-Add `-vn` to drop the video and `-c:a copy` to keep the audio exactly as it is, in a file type that fits its codec (`.m4a` for the AAC inside most MP4 files).
+Run `ffmpeg -i in.mp4 -vn -c:a copy out.m4a`.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/extract-audio/in.mp4 \
+  -o tracks.mkv https://cdn.rendobar.com/examples/extract-audio/tracks.mkv
+```
 
 **Copy:** Lossless and instant. The extension has to match the codec, AAC in most MP4 files.
 
@@ -795,6 +1177,15 @@ Result: MP3 at 169 kb/s average, 48 kHz stereo. Slightly larger than the copied 
 
 Lower the music with `volume`, then mix it with the dialogue using `amix=inputs=2:duration=first:normalize=0`.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/mix-audio/in.mp4 \
+  -o voice.m4a https://cdn.rendobar.com/examples/mix-audio/voice.m4a \
+  -o music.m4a https://cdn.rendobar.com/examples/mix-audio/music.m4a
+```
+
 **Simple:** Music at one steady level under the whole video.
 
 ```sh
@@ -817,6 +1208,13 @@ Result: The music stays within 2 dB of its own level between lines and drops whi
 
 Set `volume=0` with an `enable` range in seconds, `between(t,17,19.5)`, and copy the video with `-c:v copy`.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/mute-audio-section/in.mp4
+```
+
 **Mute:** Silences one range and leaves the rest of the sound and all of the picture as they were.
 
 ```sh
@@ -830,6 +1228,13 @@ Result: Silent from 17.019 to 19.520 s, untouched everywhere else. The video str
 #### Normalize audio
 
 Run `loudnorm` with a target, add `-ar 48000`, and keep the picture with `-c:v copy`.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/normalize-audio/in.mp4
+```
 
 **One pass:** One command, nothing to measure first. Lands short of the target on audio with a wide range.
 
@@ -853,6 +1258,14 @@ Result: -16.7 LUFS, loudness range 7.8 LU, true peak -1.0 dBTP. The measured val
 
 Add `-an` to drop the audio and `-c:v copy` to keep the video as it is.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/remove-audio/in.mp4 \
+  -o in.mkv https://cdn.rendobar.com/examples/remove-audio/in.mkv
+```
+
 **All audio:** Drops every audio track and copies the video untouched.
 
 ```sh
@@ -874,6 +1287,14 @@ Result: Both audio tracks gone. The video and the subtitle track are still there
 #### Remove silence
 
 For audio, use `silenceremove`: `start_periods=1` trims the silence at the start, `stop_periods=-1` shortens every pause after it, and `stop_duration` is how much of each pause stays.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp3 https://cdn.rendobar.com/examples/remove-silence/in.mp3 \
+  -o in.mp4 https://cdn.rendobar.com/examples/remove-silence/in.mp4
+```
 
 **Audio:** Trims the start and shortens every pause over 0.5 s to 0.5 s. One filter, for audio files.
 
@@ -899,6 +1320,17 @@ Result: 40.0 s in, 26.70 s out. silencedetect found 9 pauses of 1 s or more unde
 
 Decode the whole file to nowhere: `ffmpeg -v warning -i in.mp4 -f null -`.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/check-video-corruption/in.mp4 \
+  -o truncated.mp4 https://cdn.rendobar.com/examples/check-video-corruption/truncated.mp4 \
+  -o damaged.mp4 https://cdn.rendobar.com/examples/check-video-corruption/damaged.mp4 \
+  -o no-moov.mp4 https://cdn.rendobar.com/examples/check-video-corruption/no-moov.mp4 \
+  -o frag-cut.mp4 https://cdn.rendobar.com/examples/check-video-corruption/frag-cut.mp4
+```
+
 **Fast:** Reads every packet without decoding. Finds files that stop early or will not open, not damaged pictures.
 
 ```sh
@@ -920,6 +1352,16 @@ Result: Printed one line, `corrupt decoded frame`, for the 4 KiB of zeros at 0:0
 #### Extract subtitles
 
 Run `ffmpeg -i in.mkv -map 0:s:0 -c copy out.srt` to extract the first subtitle track from an MKV as an SRT file.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mkv https://cdn.rendobar.com/examples/extract-subtitles/in.mkv \
+  -o in.mp4 https://cdn.rendobar.com/examples/extract-subtitles/in.mp4 \
+  -o subs.srt https://cdn.rendobar.com/examples/extract-subtitles/subs.srt \
+  -o latin1.srt https://cdn.rendobar.com/examples/extract-subtitles/latin1.srt
+```
 
 **First track:** The file has one subtitle track, or you already know which one you want.
 
@@ -943,6 +1385,15 @@ Result: The Spanish track, 13 cues in UTF-8, picked by its `spa` tag. It is the 
 
 `ffprobe` is the inspection tool that ships with FFmpeg.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/get-video-info/in.mp4 \
+  -o in.mkv https://cdn.rendobar.com/examples/get-video-info/in.mkv \
+  -o phone.mp4 https://cdn.rendobar.com/examples/get-video-info/phone.mp4
+```
+
 **Everything:** You want the whole report, or you do not know yet which fields you need.
 
 ```sh
@@ -961,9 +1412,46 @@ Result: 659 bytes of JSON: h264 1280x546 at `24/1` with 1440 frames, aac at 4800
 
 [Variants, gotchas and test files](recipes/get-video-info.md)
 
+#### Make FFmpeg quieter
+
+Put `-loglevel error` before the input. A command that works then prints nothing, and one that fails still prints why.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/crop-video/in.mp4
+```
+
+**Silent:** Scripts and jobs. Success prints nothing and a failure prints its error.
+
+```sh
+ffmpeg -loglevel error -i in.mp4 -c:v libx264 -crf 23 -c:a copy out.mp4
+```
+
+Result: Nothing on stderr, 0 bytes, and exit code 0. The output file is the same size as the one the default command wrote.
+
+**Progress only:** You want to watch a long encode and nothing else.
+
+```sh
+ffmpeg -loglevel error -stats -i in.mp4 -c:v libx264 -crf 23 -c:a copy out.mp4
+```
+
+Result: 237 bytes on stderr: one running update and the final progress line, and nothing else. The running update ends in a carriage return, so on a terminal the next one overwrites it.
+
+[Variants, gotchas and test files](recipes/quiet-ffmpeg-output.md)
+
 #### Remove duplicate frames
 
 Run `-vf mpdecimate -fps_mode vfr` and copy the audio.
+
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/remove-duplicate-frames/in.mp4 \
+  -o clean.mp4 https://cdn.rendobar.com/examples/remove-duplicate-frames/clean.mp4
+```
 
 **Keep timing:** Drops every repeat and keeps the sound in sync. The file keeps its length.
 
@@ -987,6 +1475,16 @@ Result: 241 frames at a constant 24 fps, 10.04 s. The repeats and the 2 s freeze
 
 `-map_metadata -1` drops the tags, `-map_chapters -1` drops the chapters, and `-c copy` keeps the video and audio untouched.
 
+Get the test files:
+
+```sh
+curl --create-dirs \
+  -o in.mp4 https://cdn.rendobar.com/examples/strip-metadata/in.mp4 \
+  -o chapters.txt https://cdn.rendobar.com/examples/strip-metadata/chapters.txt \
+  -o cover.jpg https://cdn.rendobar.com/examples/strip-metadata/cover.jpg \
+  -o song.mp3 https://cdn.rendobar.com/examples/strip-metadata/song.mp3
+```
+
 **Tags:** Removes what a person or a camera wrote. Instant, the streams are copied.
 
 ```sh
@@ -1008,14 +1506,14 @@ Result: Only the file-type tags and the track handler names are left. The x264 s
 ## Run a command locally
 
 1. Install FFmpeg 8.0 or newer with `ffmpeg` and `ffprobe` on your PATH. Check with `ffmpeg -version`.
-2. Open a recipe and download the files listed under **Inputs** into one folder. They are public URLs and need no account. Each recipe ends with a `curl` line that fetches all of them.
-3. Run the command from that folder. The output lands next to the inputs, under the name the command gives it.
+2. Make an empty folder and run the recipe's `curl` call from the [cheat sheet](#cheat-sheet) in it. It downloads that recipe's test files, which are public and need no account.
+3. Run the command in that folder. The output lands next to the inputs, under the name the command gives it.
 
 The commands are written for a POSIX shell such as bash or zsh. FFmpeg asks before it overwrites a file, so add `-y` after `ffmpeg` to rerun a command in the same folder.
 
 ## Test
 
-`node scripts/check.mjs` downloads each recipe's inputs into a temp folder, runs its answer commands in bash with your local `ffmpeg`, and fails if a command exits with an error or writes no output. Add `--all` to run the variants too, or name recipes to run only those: `node scripts/check.mjs trim-video crop-video`. It needs Node 22.18 or newer and bash. CI runs `--all` every Monday on FFmpeg 8.1 and 9.1. Commands with known-broken inputs are listed in `SKIP` at the top of the script and printed with the reason.
+`node scripts/check.mjs` downloads each recipe's inputs into a temp folder, runs its answer commands in bash with your local `ffmpeg`, and fails if a command exits with an error or writes no output. Add `--all` to run the variants too, or name recipes to run only those: `node scripts/check.mjs trim-video crop-video`. It needs Node 22.18 or newer and bash. CI runs `--all` every Monday on FFmpeg 8.1 and 9.1.
 
 ## Run any of these as an API call
 
@@ -1062,12 +1560,12 @@ More on the [FFmpeg API](https://rendobar.com/ffmpeg/).
 
 ## How this repo is built
 
-`scripts/generate.mjs` builds this README, the files under `recipes/`, `recipes.json`, `llms.txt`, `llms-full.txt` and `skills/ffmpeg-recipes/` from the recipe data behind [rendobar.com/ffmpeg/recipes](https://rendobar.com/ffmpeg/recipes/). `ERRORS.md` and `GLOSSARY.md` are written by hand.
+`scripts/generate.mjs` builds this README, `SAMPLES.md`, the files under `recipes/`, `recipes.json`, `llms.txt`, `llms-full.txt` and `skills/ffmpeg-recipes/` from the recipe data behind [rendobar.com/ffmpeg/recipes](https://rendobar.com/ffmpeg/recipes/). `ERRORS.md` and `GLOSSARY.md` are written by hand, and so is the list of general-purpose samples in `scripts/samples.json`.
 
 ## Credits
 
-The footage is [Sintel](https://durian.blender.org/) by the Blender Foundation, licensed CC BY 3.0. Each recipe notes how its clips were cut or changed for the test.
+The footage is [Sintel](https://durian.blender.org/) by the Blender Foundation, licensed CC BY 3.0. Each recipe notes how its clips were cut or changed for the test. The font in the text recipes is [Inter](https://rsms.me/inter/), under the SIL Open Font License.
 
 ## License
 
-MIT for the commands, scripts and text. The footage keeps its CC BY 3.0 license.
+MIT for the commands, scripts and text. The footage keeps its CC BY 3.0 license and the font its SIL Open Font License.

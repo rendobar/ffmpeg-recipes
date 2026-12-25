@@ -1,0 +1,16 @@
+[
+  { "url": "https://cdn.rendobar.com/samples/sintel-720p-20s.mp4", "what": "20 s, 1280x720, 24 fps, H.264 and AAC stereo" },
+  { "url": "https://cdn.rendobar.com/samples/sintel-360p-10s.mp4", "what": "10 s, 640x360, 24 fps, H.264 and AAC stereo" },
+  { "url": "https://cdn.rendobar.com/samples/sintel-1920x818-10s.mp4", "what": "10 s, 1920x818, 24 fps, H.264 and AAC stereo" },
+  { "url": "https://cdn.rendobar.com/samples/sintel-vertical-720x1280-8s.mp4", "what": "8.5 s cropped to 9:16, 720x1280, 24 fps, H.264 and AAC stereo" },
+  { "url": "https://cdn.rendobar.com/samples/sintel-1280x546-40s.mp4", "what": "The first 40 s of the film, 1280x546, 24 fps, H.264 and AAC stereo" },
+  { "url": "https://cdn.rendobar.com/samples/sintel-1280x546-40s.srt", "what": "English subtitles for that 40 s clip, 10 cues, SubRip in UTF-8" },
+  { "url": "https://cdn.rendobar.com/samples/sintel-1280x546-30s.webm", "what": "30 s, 1280x546, 24 fps, VP9 and Opus" },
+  { "url": "https://cdn.rendobar.com/examples/hls-to-mp4/master.m3u8", "what": "HLS master playlist: 36 s in two renditions, 1280x546 and 640x272, as 6 s MPEG-TS segments" },
+  { "url": "https://cdn.rendobar.com/samples/sintel-soundtrack-20s.wav", "what": "20 s of the soundtrack, 16-bit PCM WAV, 48 kHz stereo" },
+  { "url": "https://cdn.rendobar.com/samples/sintel-soundtrack-20s.mp3", "what": "The same 20 s as MP3 at 192 kb/s" },
+  { "url": "https://cdn.rendobar.com/samples/sintel-dialogue-60s.mp3", "what": "60 s of dialogue, MP3 at 128 kb/s, 48 kHz stereo" },
+  { "url": "https://cdn.rendobar.com/samples/sintel-frame-1280x720.jpg", "what": "One frame of the film, 1280x720 JPEG" },
+  { "url": "https://cdn.rendobar.com/samples/sintel-frame-1280x546.png", "what": "One frame of the film, 1280x546 PNG" },
+  { "url": "https://cdn.rendobar.com/samples/rendobar-mark-512.png", "what": "The Rendobar mark, white on transparent, 512x512 RGBA PNG, for overlay tests" }
+]

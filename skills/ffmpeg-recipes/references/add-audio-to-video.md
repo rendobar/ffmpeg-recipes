@@ -1,8 +1,8 @@
 # Add audio to a video with FFmpeg
 
-Name both files, then pick the streams: `-map 0:v -map 1:a` keeps the video of the first file and the audio of the second. Add `-c copy` to skip re-encoding and `-shortest` to stop when the shorter of the two ends. Without `-map`, FFmpeg keeps the old soundtrack and ignores your new file.
+Run `ffmpeg -i in.mp4 -i audio.m4a -map 0:v -map 1:a -c copy -shortest out.mp4`. It keeps the video of the first file, replaces its sound with the audio of the second and stops when the shorter of the two ends. Nothing is re-encoded. Without `-map`, and with a stereo track in both files, FFmpeg keeps the old soundtrack and ignores your new file.
 
-Measured 2026-11-15. Run times are the best of three runs with FFmpeg 8.0 on one desktop machine, so read them as relative.
+Measured 2026-12-25. Run times are the best of three runs with FFmpeg 8.0 on one desktop machine, so read them as relative.
 
 ## Answer
 
@@ -14,7 +14,7 @@ The new audio is AAC or MP3. Both streams are copied, so nothing changes in qual
 ffmpeg -i in.mp4 -i audio.m4a -map 0:v -map 1:a -c copy -shortest out.mp4
 ```
 
-**Result:** 30.0 s: the video from in.mp4 and the first 30 s of audio.m4a. The old soundtrack is gone. Nothing re-encoded. _(stream copy, 94 ms, 7.7 MB, 30 s long)_
+**Result:** 30.0 s: the video from in.mp4 and the first 30 s of audio.m4a. The old soundtrack is gone. Nothing re-encoded. _(stream copy, 233 ms, 7.7 MB, 30 s long)_
 
 - Length: 30.0 s, the video's length
 - Audio kept: audio.m4a only
@@ -27,10 +27,10 @@ The new audio is WAV, FLAC, Opus or anything else. The video is copied and the a
 ffmpeg -i in.mp4 -i audio.wav -map 0:v -map 1:a -c:v copy -c:a aac out.mp4
 ```
 
-**Result:** Video copied, WAV encoded to AAC. 30.0 s long, with sound for the first 20 s, the length of the WAV. _(re-encode, 423 ms, 7.6 MB, 30 s long)_
+**Result:** Video copied, WAV encoded to AAC. 30.0 s long, with sound for the first 20 s, the length of the WAV. _(re-encode, 447 ms, 7.6 MB, 30 s long)_
 
 - Length: 30.0 s video, 20 s of sound
-- Same WAV copied: 11.1 MB file instead
+- Audio: AAC at 130 kb/s, made from the WAV
 
 ## Variants
 
@@ -40,7 +40,7 @@ ffmpeg -i in.mp4 -i audio.wav -map 0:v -map 1:a -c:v copy -c:a aac out.mp4
 ffmpeg -i in.mp4 -i audio.m4a -map 0 -map 1:a -c copy -shortest -disposition:a:1 0 out.mp4
 ```
 
-**Result:** One video track and two audio tracks. The original stays the default and the new one is the alternate a player can switch to. _(stream copy, 87 ms, 8.2 MB, 30 s long)_
+**Result:** One video track and two audio tracks. The original stays the default and the new one is the alternate a player can switch to. _(stream copy, 199 ms, 8.2 MB, 30 s long)_
 
 ### Add audio to a video that has none <a id="task-silent"></a>
 
@@ -48,7 +48,7 @@ ffmpeg -i in.mp4 -i audio.m4a -map 0 -map 1:a -c copy -shortest -disposition:a:1
 ffmpeg -i silent.mp4 -i audio.m4a -c copy -shortest out.mp4
 ```
 
-**Result:** The same bytes as the replace command. With one video and one audio stream in the inputs, FFmpeg needs no `-map`. _(stream copy, 81 ms, 7.7 MB, 30 s long)_
+**Result:** The same bytes as the replace command. With one video and one audio stream in the inputs, FFmpeg needs no `-map`. _(stream copy, 175 ms, 7.7 MB, 30 s long)_
 
 ### Add an MP3 to an MP4 without re-encoding <a id="task-mp3"></a>
 
@@ -56,7 +56,7 @@ ffmpeg -i silent.mp4 -i audio.m4a -c copy -shortest out.mp4
 ffmpeg -i in.mp4 -i audio.mp3 -map 0:v -map 1:a -c copy out.mp4
 ```
 
-**Result:** MP3 copied into the MP4 as it is. 30 s of video with 20.0 s of sound. _(stream copy, 83 ms, 7.7 MB, 30 s long)_
+**Result:** MP3 copied into the MP4 as it is. 30 s of video with 20.0 s of sound. _(stream copy, 67 ms, 7.7 MB, 30 s long)_
 
 ### Start the audio 2 seconds in, without re-encoding <a id="task-itsoffset"></a>
 
@@ -64,7 +64,7 @@ ffmpeg -i in.mp4 -i audio.mp3 -map 0:v -map 1:a -c copy out.mp4
 ffmpeg -i in.mp4 -itsoffset 2 -i audio.m4a -map 0:v -map 1:a -c copy -shortest out.mp4
 ```
 
-**Result:** The audio track's first packet sits at 1.978 s. That first 21 ms packet is AAC encoder delay, so the sound itself starts at 2 s. _(stream copy, 86 ms, 7.7 MB, 30 s long)_
+**Result:** The audio track's first packet sits at 1.979 s. That first 21 ms packet is AAC encoder delay, so the sound itself starts at 2 s. _(stream copy, 215 ms, 7.7 MB, 30 s long)_
 
 ### Start the audio 2 seconds in, with real silence <a id="task-adelay"></a>
 
@@ -72,7 +72,7 @@ ffmpeg -i in.mp4 -itsoffset 2 -i audio.m4a -map 0:v -map 1:a -c copy -shortest o
 ffmpeg -i in.mp4 -i audio.m4a -filter_complex "[1:a]adelay=2s:all=1[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -shortest out.mp4
 ```
 
-**Result:** The audio track starts at 0:00 with 2.000 s of silence, then audio.m4a. Video copied, audio re-encoded. _(re-encode, 455 ms, 7.7 MB, 30 s long)_
+**Result:** The audio track starts at 0:00 with 2.000 s of silence, then audio.m4a. Video copied, audio re-encoded. _(re-encode, 344 ms, 7.7 MB, 30 s long)_
 
 ### Loop a short audio file to the video's length <a id="task-loop"></a>
 
@@ -80,7 +80,7 @@ ffmpeg -i in.mp4 -i audio.m4a -filter_complex "[1:a]adelay=2s:all=1[a]" -map 0:v
 ffmpeg -i in.mp4 -stream_loop -1 -i audio.mp3 -map 0:v -map 1:a -c copy -shortest out.mp4
 ```
 
-**Result:** The 20 s MP3 plays one and a half times and stops with the video at 30.0 s. `-stream_loop -1` goes before the `-i` it repeats. _(stream copy, 83 ms, 8.0 MB, 30 s long)_
+**Result:** The 20 s MP3 plays one and a half times and stops with the video at 30.0 s. `-stream_loop -1` goes before the `-i` it repeats. _(stream copy, 189 ms, 8.0 MB, 30 s long)_
 
 ## Gotchas
 
@@ -106,13 +106,19 @@ ffmpeg -i in.mp4 -i audio.m4a -map 0:v -map 1:a -c copy out.mp4
 
 **Result:** 40.0 s file. The video track still holds 720 frames, 30.0 s, so the picture stops at 0:30 while the sound plays 10 s more.
 
-Add `-shortest`. With stream copy on FFmpeg 8.0 it cut this one to 30.000 s, with the audio ending at 29.994 s.
+Add `-shortest`. With stream copy on this build it cut this one to 30.000 s, with the audio ending at 29.995 s.
 
 ### I added a second audio track. Which one plays? <a id="default-track"></a>
 
 Check the default flag. With `-map 0 -map 1:a -c copy` and nothing else, FFmpeg marked both audio tracks as default, so the choice is left to the player.
 
-Add `-disposition:a:1 0` to clear the flag on the second audio track, as in the task above. ffprobe then reports `default=1` on the original and `default=0` on the new one. To make the new track the one that plays, swap the values: `-disposition:a:0 0 -disposition:a:1 default`.
+Add `-disposition:a:1 0` to clear the flag on the second audio track, as in the task above. ffprobe then reports `default=1` on the original and `default=0` on the new one. To make the new track the one that plays, swap the values:
+
+```sh
+ffmpeg -i in.mp4 -i audio.m4a -map 0 -map 1:a -c copy -shortest -disposition:a:0 0 -disposition:a:1 default out.mp4
+```
+
+**Result:** ffprobe reports `default=0` on the original track and `default=1` on audio.m4a. Same 8,224,798 bytes.
 
 ## Inputs
 

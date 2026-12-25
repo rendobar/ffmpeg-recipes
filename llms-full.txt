@@ -1,6 +1,6 @@
 # FFmpeg cheat sheet: tested recipes
 
-44 recipes, each run on real footage with FFmpeg 8.0. Every answer command is listed with its measured result. Variants, gotchas and test files for each recipe: https://raw.githubusercontent.com/rendobar/ffmpeg-recipes/main/llms.txt
+45 recipes, each run on real footage with FFmpeg 8.0. Every answer command is listed with its measured result. Variants, gotchas and test files for each recipe: https://raw.githubusercontent.com/rendobar/ffmpeg-recipes/main/llms.txt
 
 ---
 
@@ -462,7 +462,7 @@ For a track viewers can turn off, mux the SRT in with `-c copy -c:s mov_text`.
 ffmpeg -i in.mp4 -i subs.srt -map 0 -map 1 -c copy -c:s mov_text -metadata:s:s:0 language=eng out.mp4
 ```
 
-Result: Video and audio copied, a third stream of `mov_text` tagged `eng` and on by default. The file grew by 1,219 bytes.
+Result: Video and audio copied, a third stream of `mov_text` tagged `eng` and on by default.
 
 **Burned in:** The text has to show everywhere, including players and sites with no subtitle support.
 
@@ -700,7 +700,7 @@ Result: 1300x424 with a 4 px gap and border. Frames from the middle of each 10 s
 
 #### Add audio to a video
 
-Name both files, then pick the streams: `-map 0:v -map 1:a` keeps the video of the first file and the audio of the second.
+Run `ffmpeg -i in.mp4 -i audio.m4a -map 0:v -map 1:a -c copy -shortest out.mp4`.
 
 **Fast:** The new audio is AAC or MP3. Both streams are copied, so nothing changes in quality.
 
@@ -744,7 +744,7 @@ Result: All seven tags written as ID3v2.3, and the cover is the original JPEG, b
 
 #### Extract audio
 
-Add `-vn` to drop the video and `-c:a copy` to keep the audio exactly as it is, in a file type that fits its codec (`.m4a` for the AAC inside most MP4 files).
+Run `ffmpeg -i in.mp4 -vn -c:a copy out.m4a`.
 
 **Copy:** Lossless and instant. The extension has to match the codec, AAC in most MP4 files.
 
@@ -933,6 +933,28 @@ ffprobe -v error -show_entries format=duration,size,bit_rate:stream=codec_type,c
 Result: 659 bytes of JSON: h264 1280x546 at `24/1` with 1440 frames, aac at 48000 Hz in 2 channels, duration `60.000000`, size `17637003`, bit rate `2351600`.
 
 [Variants, gotchas and test files](https://raw.githubusercontent.com/rendobar/ffmpeg-recipes/main/recipes/get-video-info.md)
+
+#### Make FFmpeg quieter
+
+Put `-loglevel error` before the input. A command that works then prints nothing, and one that fails still prints why.
+
+**Silent:** Scripts and jobs. Success prints nothing and a failure prints its error.
+
+```sh
+ffmpeg -loglevel error -i in.mp4 -c:v libx264 -crf 23 -c:a copy out.mp4
+```
+
+Result: Nothing on stderr, 0 bytes, and exit code 0. The output file is the same size as the one the default command wrote.
+
+**Progress only:** You want to watch a long encode and nothing else.
+
+```sh
+ffmpeg -loglevel error -stats -i in.mp4 -c:v libx264 -crf 23 -c:a copy out.mp4
+```
+
+Result: 237 bytes on stderr: one running update and the final progress line, and nothing else. The running update ends in a carriage return, so on a terminal the next one overwrites it.
+
+[Variants, gotchas and test files](https://raw.githubusercontent.com/rendobar/ffmpeg-recipes/main/recipes/quiet-ffmpeg-output.md)
 
 #### Remove duplicate frames
 

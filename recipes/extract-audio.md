@@ -1,8 +1,8 @@
 # Extract audio from a video with FFmpeg
 
-Add `-vn` to drop the video and `-c:a copy` to keep the audio exactly as it is, in a file type that fits its codec (`.m4a` for the AAC inside most MP4 files). Re-encode with `libmp3lame` when something needs MP3. Every command below ran on the same 2-minute clip.
+Run `ffmpeg -i in.mp4 -vn -c:a copy out.m4a`. The `-vn` drops the video and `-c:a copy` keeps the audio exactly as it is, in a file type that fits its codec (`.m4a` for the AAC inside most MP4 files). Re-encode with `libmp3lame` when something needs MP3. Every command below ran on the same 2-minute clip.
 
-Measured 2026-11-15. Run times are the best of three runs with FFmpeg 8.0 on one desktop machine, so read them as relative.
+Measured 2026-12-19. Run times are the best of three runs with FFmpeg 8.0 on one desktop machine, so read them as relative.
 
 ## Answer
 
@@ -14,7 +14,7 @@ Lossless and instant. The extension has to match the codec, AAC in most MP4 file
 ffmpeg -i in.mp4 -vn -c:a copy out.m4a
 ```
 
-**Result:** 120.0 s of AAC, no video. The audio packets are the source's, byte for byte. _(stream copy, 80 ms, 2.5 MB, 120 s long)_
+**Result:** 120.0 s of AAC, no video. The audio packets are the source's, byte for byte. _(stream copy, 90 ms, 2.5 MB, 120 s long)_
 
 - Audio: AAC 165 kb/s, packets unchanged
 
@@ -26,7 +26,7 @@ For players and tools that only take MP3. Re-encodes, so it is a second lossy co
 ffmpeg -i in.mp4 -vn -c:a libmp3lame -q:a 2 out.mp3
 ```
 
-**Result:** MP3 at 169 kb/s average, 48 kHz stereo. Slightly larger than the copied AAC. _(re-encode, 923 ms, 2.5 MB, 120 s long)_
+**Result:** MP3 at 169 kb/s average, 48 kHz stereo. Slightly larger than the copied AAC. _(re-encode, 680 ms, 2.5 MB, 120 s long)_
 
 - Bitrate: 169 kb/s VBR, 48 kHz
 
@@ -38,7 +38,7 @@ ffmpeg -i in.mp4 -vn -c:a libmp3lame -q:a 2 out.mp3
 ffmpeg -i in.mp4 -vn -c:a pcm_s16le out.wav
 ```
 
-**Result:** 16-bit PCM, 48 kHz stereo. Uncompressed, so 9.2 times the size of the copied AAC. _(re-encode, 131 ms, 23.0 MB, 120 s long)_
+**Result:** 16-bit PCM, 48 kHz stereo. Uncompressed, so 9.2 times the size of the copied AAC. _(re-encode, 180 ms, 23.0 MB, 120 s long)_
 
 ### Extract 16 kHz mono WAV for speech-to-text <a id="task-speech"></a>
 
@@ -46,7 +46,7 @@ ffmpeg -i in.mp4 -vn -c:a pcm_s16le out.wav
 ffmpeg -i in.mp4 -vn -ac 1 -ar 16000 -c:a pcm_s16le out.wav
 ```
 
-**Result:** One channel at 16 kHz, 16-bit. A sixth of the stereo 48 kHz WAV. _(re-encode, 130 ms, 3.8 MB, 120 s long)_
+**Result:** One channel at 16 kHz, 16-bit. A sixth of the stereo 48 kHz WAV. _(re-encode, 160 ms, 3.8 MB, 120 s long)_
 
 ### Convert to MP3 at a fixed bitrate <a id="task-cbr"></a>
 
@@ -62,7 +62,15 @@ ffmpeg -i in.mp4 -vn -c:a libmp3lame -b:a 192k out.mp3
 ffmpeg -i in.mp4 -vn -c:a flac out.flac
 ```
 
-**Result:** Lossless FLAC of the decoded AAC. It cannot restore what AAC removed, and it is 7 times larger. _(re-encode, 229 ms, 17.5 MB, 120 s long)_
+**Result:** Lossless FLAC of the decoded AAC. It cannot restore what AAC removed, and it is 7 times larger. _(re-encode, 260 ms, 17.7 MB, 120 s long)_
+
+### Extract the audio to Opus <a id="task-opus"></a>
+
+```sh
+ffmpeg -i in.mp4 -vn -c:a libopus -b:a 96k out.opus
+```
+
+**Result:** Opus at 90 kb/s average, 48 kHz stereo. 1.4 MB against the 2.5 MB of the copied AAC. _(re-encode, 760 ms, 1.4 MB, 120 s long)_
 
 ### Extract 30 seconds of audio from 1:05 <a id="task-part"></a>
 
@@ -70,7 +78,7 @@ ffmpeg -i in.mp4 -vn -c:a flac out.flac
 ffmpeg -ss 65 -i in.mp4 -t 30 -vn -c:a libmp3lame -q:a 2 out.mp3
 ```
 
-**Result:** 1:05 to 1:35 as MP3, exactly 30.0 s. _(re-encode, 287 ms, 616 KB, 30 s long)_
+**Result:** 1:05 to 1:35 as MP3, exactly 30.0 s. _(re-encode, 190 ms, 616 KB, 30 s long)_
 
 ### Extract the second audio track <a id="task-second-track"></a>
 
@@ -78,7 +86,7 @@ ffmpeg -ss 65 -i in.mp4 -t 30 -vn -c:a libmp3lame -q:a 2 out.mp3
 ffmpeg -i tracks.mkv -map 0:a:1 -c:a copy out.ac3
 ```
 
-**Result:** The mono AC-3 track at 96 kb/s, copied. `0:a:1` means the second audio track. _(stream copy, 77 ms, 720 KB, 60 s long)_
+**Result:** The mono AC-3 track at 96 kb/s, copied. `0:a:1` means the second audio track. _(stream copy, 110 ms, 720 KB, 60 s long)_
 
 ### Extract every audio track into one file <a id="task-all-tracks"></a>
 
@@ -86,7 +94,7 @@ ffmpeg -i tracks.mkv -map 0:a:1 -c:a copy out.ac3
 ffmpeg -i tracks.mkv -map 0:a -c:a copy out.mka
 ```
 
-**Result:** Both tracks, AAC stereo and AC-3 mono, copied into one Matroska audio file. _(stream copy, 83 ms, 2.0 MB, 60.03 s long)_
+**Result:** Both tracks, AAC stereo and AC-3 mono, copied into one Matroska audio file. _(stream copy, 140 ms, 2.0 MB, 60.03 s long)_
 
 ## Gotchas
 

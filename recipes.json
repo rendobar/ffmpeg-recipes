@@ -5,8 +5,9 @@
     "title": "Add audio to a video with FFmpeg",
     "short": "Add audio to a video",
     "description": "Add or replace the audio track of a video with FFmpeg: -map to pick streams, -shortest to match lengths, a second track, an offset, a loop, all measured.",
-    "lede": "Name both files, then pick the streams: `-map 0:v -map 1:a` keeps the video of the first file and the audio of the second. Add `-c copy` to skip re-encoding and `-shortest` to stop when the shorter of the two ends. Without `-map`, FFmpeg keeps the old soundtrack and ignores your new file.",
-    "measured": "2026-11-15",
+    "lede": "Run `ffmpeg -i in.mp4 -i audio.m4a -map 0:v -map 1:a -c copy -shortest out.mp4`. It keeps the video of the first file, replaces its sound with the audio of the second and stops when the shorter of the two ends. Nothing is re-encoded. Without `-map`, and with a stereo track in both files, FFmpeg keeps the old soundtrack and ignores your new file.",
+    "measured": "2026-12-25",
+    "ffmpegVersion": "n9.0.2-62-gac1c6e003f",
     "inputs": [
       {
         "name": "in.mp4",
@@ -42,7 +43,7 @@
           "slug": "replace",
           "task": "Replace the audio with an AAC or MP3 file",
           "command": "ffmpeg -i in.mp4 -i audio.m4a -map 0:v -map 1:a -c copy -shortest out.mp4",
-          "ms": 94,
+          "ms": 233,
           "bytes": 7718665,
           "seconds": 30,
           "result": "30.0 s: the video from in.mp4 and the first 30 s of audio.m4a. The old soundtrack is gone. Nothing re-encoded.",
@@ -66,8 +67,8 @@
           "slug": "wav",
           "task": "Add a WAV, FLAC or other audio file",
           "command": "ffmpeg -i in.mp4 -i audio.wav -map 0:v -map 1:a -c:v copy -c:a aac out.mp4",
-          "ms": 423,
-          "bytes": 7554686,
+          "ms": 447,
+          "bytes": 7554326,
           "seconds": 30,
           "result": "Video copied, WAV encoded to AAC. 30.0 s long, with sound for the first 20 s, the length of the WAV.",
           "mode": "encode"
@@ -78,8 +79,8 @@
             "v": "30.0 s video, 20 s of sound"
           },
           {
-            "k": "Same WAV copied",
-            "v": "11.1 MB file instead"
+            "k": "Audio",
+            "v": "AAC at 130 kb/s, made from the WAV"
           }
         ]
       }
@@ -89,7 +90,7 @@
       "lede": "One waveform per file, each 30 s wide at the same scale, so a moved or repeated sound lines up with the one above it.",
       "shots": [
         {
-          "src": "https://cdn.rendobar.com/examples/add-audio-to-video/original.png",
+          "src": "https://cdn.rendobar.com/examples/add-audio-to-video-pin/original.png",
           "width": 960,
           "height": 200,
           "alt": "Waveform of the soundtrack in.mp4 came with",
@@ -98,7 +99,7 @@
           "note": "The clip's own soundtrack. Every command below removes it or keeps it next to the new one."
         },
         {
-          "src": "https://cdn.rendobar.com/examples/add-audio-to-video/replaced.png",
+          "src": "https://cdn.rendobar.com/examples/add-audio-to-video-pin/replaced.png",
           "width": 960,
           "height": 200,
           "alt": "Waveform of the replaced audio: the first 30 seconds of audio.m4a",
@@ -111,7 +112,7 @@
           "note": "audio.m4a from its start. It is 40 s long and `-shortest` stopped it at 30 s with the video."
         },
         {
-          "src": "https://cdn.rendobar.com/examples/add-audio-to-video/delayed.png",
+          "src": "https://cdn.rendobar.com/examples/add-audio-to-video-pin/delayed.png",
           "width": 960,
           "height": 200,
           "alt": "Waveform of the delayed audio: two seconds of silence, then audio.m4a",
@@ -124,7 +125,7 @@
           "note": "Two seconds of silence, then the same audio as above shifted right. `silencedetect` puts the end of the silence at 2.000 s."
         },
         {
-          "src": "https://cdn.rendobar.com/examples/add-audio-to-video/looped.png",
+          "src": "https://cdn.rendobar.com/examples/add-audio-to-video-pin/looped.png",
           "width": 960,
           "height": 200,
           "alt": "Waveform of the looped MP3: 20 seconds of audio, then the same audio again from the start",
@@ -143,7 +144,7 @@
         "slug": "second-track",
         "task": "Keep the original audio and add a second track",
         "command": "ffmpeg -i in.mp4 -i audio.m4a -map 0 -map 1:a -c copy -shortest -disposition:a:1 0 out.mp4",
-        "ms": 87,
+        "ms": 199,
         "bytes": 8224798,
         "seconds": 30,
         "result": "One video track and two audio tracks. The original stays the default and the new one is the alternate a player can switch to.",
@@ -153,7 +154,7 @@
         "slug": "silent",
         "task": "Add audio to a video that has none",
         "command": "ffmpeg -i silent.mp4 -i audio.m4a -c copy -shortest out.mp4",
-        "ms": 81,
+        "ms": 175,
         "bytes": 7718665,
         "seconds": 30,
         "result": "The same bytes as the replace command. With one video and one audio stream in the inputs, FFmpeg needs no `-map`.",
@@ -163,8 +164,8 @@
         "slug": "mp3",
         "task": "Add an MP3 to an MP4 without re-encoding",
         "command": "ffmpeg -i in.mp4 -i audio.mp3 -map 0:v -map 1:a -c copy out.mp4",
-        "ms": 83,
-        "bytes": 7708104,
+        "ms": 67,
+        "bytes": 7708156,
         "seconds": 30,
         "result": "MP3 copied into the MP4 as it is. 30 s of video with 20.0 s of sound.",
         "mode": "copy"
@@ -173,18 +174,18 @@
         "slug": "itsoffset",
         "task": "Start the audio 2 seconds in, without re-encoding",
         "command": "ffmpeg -i in.mp4 -itsoffset 2 -i audio.m4a -map 0:v -map 1:a -c copy -shortest out.mp4",
-        "ms": 86,
+        "ms": 215,
         "bytes": 7685234,
         "seconds": 30,
-        "result": "The audio track's first packet sits at 1.978 s. That first 21 ms packet is AAC encoder delay, so the sound itself starts at 2 s.",
+        "result": "The audio track's first packet sits at 1.979 s. That first 21 ms packet is AAC encoder delay, so the sound itself starts at 2 s.",
         "mode": "copy"
       },
       {
         "slug": "adelay",
         "task": "Start the audio 2 seconds in, with real silence",
         "command": "ffmpeg -i in.mp4 -i audio.m4a -filter_complex \"[1:a]adelay=2s:all=1[a]\" -map 0:v -map \"[a]\" -c:v copy -c:a aac -shortest out.mp4",
-        "ms": 455,
-        "bytes": 7687983,
+        "ms": 344,
+        "bytes": 7687875,
         "seconds": 30,
         "result": "The audio track starts at 0:00 with 2.000 s of silence, then audio.m4a. Video copied, audio re-encoded.",
         "mode": "encode"
@@ -193,8 +194,8 @@
         "slug": "loop",
         "task": "Loop a short audio file to the video's length",
         "command": "ffmpeg -i in.mp4 -stream_loop -1 -i audio.mp3 -map 0:v -map 1:a -c copy -shortest out.mp4",
-        "ms": 83,
-        "bytes": 7950496,
+        "ms": 189,
+        "bytes": 7950548,
         "seconds": 30,
         "result": "The 20 s MP3 plays one and a half times and stops with the video at 30.0 s. `-stream_loop -1` goes before the `-i` it repeats.",
         "mode": "copy"
@@ -233,7 +234,7 @@
             "result": "40.0 s file. The video track still holds 720 frames, 30.0 s, so the picture stops at 0:30 while the sound plays 10 s more."
           },
           {
-            "p": "Add `-shortest`. With stream copy on FFmpeg 8.0 it cut this one to 30.000 s, with the audio ending at 29.994 s."
+            "p": "Add `-shortest`. With stream copy on this build it cut this one to 30.000 s, with the audio ending at 29.995 s."
           }
         ]
       },
@@ -245,7 +246,13 @@
             "p": "Check the default flag. With `-map 0 -map 1:a -c copy` and nothing else, FFmpeg marked both audio tracks as default, so the choice is left to the player."
           },
           {
-            "p": "Add `-disposition:a:1 0` to clear the flag on the second audio track, as in the task above. ffprobe then reports `default=1` on the original and `default=0` on the new one. To make the new track the one that plays, swap the values: `-disposition:a:0 0 -disposition:a:1 default`."
+            "p": "Add `-disposition:a:1 0` to clear the flag on the second audio track, as in the task above. ffprobe then reports `default=1` on the original and `default=0` on the new one. To make the new track the one that plays, swap the values:"
+          },
+          {
+            "code": "ffmpeg -i in.mp4 -i audio.m4a -map 0 -map 1:a -c copy -shortest -disposition:a:0 0 -disposition:a:1 default out.mp4"
+          },
+          {
+            "result": "ffprobe reports `default=0` on the original track and `default=1` on audio.m4a. Same 8,224,798 bytes."
           }
         ]
       }
@@ -272,8 +279,9 @@
     "title": "Add subtitles to a video with FFmpeg",
     "short": "Add subtitles",
     "description": "Add subtitles with FFmpeg as a soft track in MP4 or MKV, or burned into the picture with your font, colour, box and position. Each command ran on one clip.",
-    "lede": "For a track viewers can turn off, mux the SRT in with `-c copy -c:s mov_text`. Nothing is re-encoded and the file grew by 1,219 bytes. To make the text part of the picture, burn it with `-vf subtitles=subs.srt` and style it with `force_style`. Every command below ran on the same 40-second clip.",
-    "measured": "2026-11-15",
+    "lede": "For a track viewers can turn off, mux the SRT in with `-c copy -c:s mov_text`. Nothing is re-encoded, so the command ran in 60 ms on our test machine. To make the text part of the picture, burn it with `-vf subtitles=subs.srt` and style it with `force_style`. Every command below ran on the same 40-second clip.",
+    "measured": "2026-12-25",
+    "ffmpegVersion": "n9.0.2-62-gac1c6e003f",
     "inputs": [
       {
         "name": "in.mp4",
@@ -304,10 +312,10 @@
           "slug": "soft",
           "task": "Add an SRT file as a subtitle track in MP4",
           "command": "ffmpeg -i in.mp4 -i subs.srt -map 0 -map 1 -c copy -c:s mov_text -metadata:s:s:0 language=eng out.mp4",
-          "ms": 82,
-          "bytes": 7759210,
+          "ms": 60,
+          "bytes": 7759282,
           "seconds": 40,
-          "result": "Video and audio copied, a third stream of `mov_text` tagged `eng` and on by default. The file grew by 1,219 bytes.",
+          "result": "Video and audio copied, a third stream of `mov_text` tagged `eng` and on by default.",
           "mode": "copy"
         },
         "facts": [
@@ -316,8 +324,8 @@
             "v": "mov_text, eng, default"
           },
           {
-            "k": "Added size",
-            "v": "1,219 bytes"
+            "k": "Video and audio",
+            "v": "Copied, not re-encoded"
           }
         ]
       },
@@ -328,8 +336,8 @@
           "slug": "burn",
           "task": "Burn subtitles into the video",
           "command": "ffmpeg -i in.mp4 -vf subtitles=subs.srt -c:a copy out.mp4",
-          "ms": 3023,
-          "bytes": 5347415,
+          "ms": 3400,
+          "bytes": 5353245,
           "seconds": 40,
           "result": "All ten lines drawn into the picture in white with a black outline. The video is re-encoded, the audio copied.",
           "mode": "encode"
@@ -351,7 +359,7 @@
       "lede": "Each picture is 0:13 of the output, during the cue \"What brings you to / the land of the gatekeepers?\"",
       "shots": [
         {
-          "src": "https://cdn.rendobar.com/examples/add-subtitles/burn.jpg",
+          "src": "https://cdn.rendobar.com/examples/add-subtitles-pin/burn.jpg",
           "width": 960,
           "height": 410,
           "alt": "Two lines of white subtitle text with a thin black outline at the bottom of a dark frame",
@@ -360,10 +368,10 @@
             "text": "The default style",
             "ok": true
           },
-          "note": "No options. White with a black outline, centered near the bottom. On our test machine libass picked Arial."
+          "note": "No options. White with a black outline, centered near the bottom. On our test machine libass asked for Arial and got Liberation Sans."
         },
         {
-          "src": "https://cdn.rendobar.com/examples/add-subtitles/style.jpg",
+          "src": "https://cdn.rendobar.com/examples/add-subtitles-pin/style.jpg",
           "width": 960,
           "height": 410,
           "alt": "Two lines of yellow subtitle text in Inter with a thicker outline, set higher in the frame",
@@ -375,7 +383,7 @@
           "note": "`PrimaryColour=&H00FFFF&` is yellow: ASS colours are written blue, green, red. `MarginV=30` lifts the text off the bottom."
         },
         {
-          "src": "https://cdn.rendobar.com/examples/add-subtitles/box.jpg",
+          "src": "https://cdn.rendobar.com/examples/add-subtitles-pin/box.jpg",
           "width": 960,
           "height": 410,
           "alt": "Two lines of white subtitle text on a semi-transparent black box",
@@ -387,7 +395,7 @@
           "note": "`BorderStyle=3` turns the outline into a box, `Outline=8` sets its padding and the `80` in the colour makes it half transparent."
         },
         {
-          "src": "https://cdn.rendobar.com/examples/add-subtitles/top.jpg",
+          "src": "https://cdn.rendobar.com/examples/add-subtitles-pin/top.jpg",
           "width": 960,
           "height": 410,
           "alt": "Two lines of white subtitle text at the top center of the frame",
@@ -396,7 +404,7 @@
             "text": "Top center",
             "ok": true
           },
-          "note": "`Alignment=6` put the text at the top center. `Alignment=8`, the top-center value in the ASS spec, put it at the middle left."
+          "note": "`Alignment=6` put the text at the top center. In `force_style` the numbers follow the old SSA layout: 1 to 3 along the bottom, 5 to 7 along the top, 9 to 11 across the middle, each row left, center, right. So `Alignment=8`, the top-center value in the ASS spec, put the text at the middle left."
         }
       ]
     },
@@ -405,18 +413,18 @@
         "slug": "style",
         "task": "Change the font, size and colour of burned subtitles",
         "command": "ffmpeg -i in.mp4 -vf \"subtitles=subs.srt:fontsdir=.:force_style='FontName=Inter,FontSize=22,PrimaryColour=&H00FFFF&,Outline=2,MarginV=30'\" -c:a copy out.mp4",
-        "ms": 3182,
-        "bytes": 5373610,
+        "ms": 4090,
+        "bytes": 5373109,
         "seconds": 40,
-        "result": "Yellow Inter with a 2 px outline, 30 units up from the bottom. `fontsdir=.` makes libass load Inter.ttf from the folder.",
+        "result": "Yellow Inter with a 2-unit outline, 30 units up from the bottom. `fontsdir=.` makes libass load Inter.ttf from the folder.",
         "mode": "encode"
       },
       {
         "slug": "box",
         "task": "Put a background box behind subtitles",
         "command": "ffmpeg -i in.mp4 -vf \"subtitles=subs.srt:fontsdir=.:force_style='FontName=Inter,FontSize=18,BorderStyle=3,Outline=8,OutlineColour=&H80000000&,MarginV=24'\" -c:a copy out.mp4",
-        "ms": 3187,
-        "bytes": 5343574,
+        "ms": 4140,
+        "bytes": 5340886,
         "seconds": 40,
         "result": "Each cue sits on a half-transparent black box sized to the text.",
         "mode": "encode"
@@ -425,8 +433,8 @@
         "slug": "top",
         "task": "Move subtitles to the top",
         "command": "ffmpeg -i in.mp4 -vf \"subtitles=subs.srt:force_style='Alignment=6,MarginV=24'\" -c:a copy out.mp4",
-        "ms": 3008,
-        "bytes": 5312343,
+        "ms": 3670,
+        "bytes": 5315507,
         "seconds": 40,
         "result": "Every cue at the top center, 24 units below the edge.",
         "mode": "encode"
@@ -435,8 +443,8 @@
         "slug": "mkv",
         "task": "Add subtitles to MKV, on by default",
         "command": "ffmpeg -i in.mp4 -i subs.srt -map 0 -map 1 -c copy -metadata:s:s:0 language=eng -disposition:s:0 default out.mkv",
-        "ms": 94,
-        "bytes": 7750984,
+        "ms": 80,
+        "bytes": 7750938,
         "seconds": 40.02,
         "result": "The SRT goes in as SubRip, unchanged, tagged `eng` with the default flag set. Without `-disposition` the flag was 0.",
         "mode": "copy"
@@ -445,8 +453,8 @@
         "slug": "delay",
         "task": "Delay the subtitles by 1.5 seconds",
         "command": "ffmpeg -i in.mp4 -itsoffset 1.5 -i subs.srt -map 0 -map 1 -c copy -c:s mov_text out.mp4",
-        "ms": 83,
-        "bytes": 7759228,
+        "ms": 60,
+        "bytes": 7759300,
         "seconds": 40,
         "result": "The first line now appears at 1.500 s instead of 0.000 s. `-itsoffset` shifts only the input it is written before.",
         "mode": "copy"
@@ -455,10 +463,10 @@
         "slug": "from-mkv",
         "task": "Burn the subtitle track already inside a video",
         "command": "ffmpeg -i in.mkv -vf subtitles=in.mkv -c:a copy out.mp4",
-        "ms": 3286,
-        "bytes": 5347439,
+        "ms": 3770,
+        "bytes": 5353269,
         "seconds": 40.04,
-        "result": "The SubRip track inside in.mkv drawn into the picture, same look as burning subs.srt.",
+        "result": "The SubRip track inside in.mkv drawn into the picture. The decoded video matches the burn of subs.srt frame for frame.",
         "mode": "encode"
       }
     ],
@@ -468,14 +476,14 @@
         "q": "Why are my burned subtitles so big, or so small?",
         "body": [
           {
-            "p": "`FontSize` is not in pixels. libass lays SRT subtitles out on a 288-line canvas and scales that canvas to the video height, so the same number grows with the resolution. We burned the cue \"A dragon.\" with `FontSize=24` onto blank frames of four sizes and measured the text:"
+            "p": "`FontSize` is not in pixels. libass lays SRT subtitles out on a 288-line canvas and scales that canvas to the video height, so the same number grows with the resolution. We burned the cue \"A dragon.\" with `FontSize=24` onto blank frames of four sizes and measured the text with the `bbox` filter:"
           },
           {
             "list": [
-              "640x272: 18 px tall",
-              "1280x546: 38 px tall",
-              "1920x818: 57 px tall",
-              "1080x1920 (vertical): 132 px tall"
+              "640x272: 20 px tall",
+              "1280x546: 39 px tall",
+              "1920x818: 58 px tall",
+              "1080x1920 (vertical): 134 px tall"
             ]
           },
           {
@@ -485,7 +493,7 @@
             "code": "ffmpeg -i in.mp4 -vf \"subtitles=subs.srt:force_style='FontSize=24,PlayResY=546'\" -c:a copy out.mp4"
           },
           {
-            "result": "On a blank 1280x546 frame, \"A dragon.\" came out 20 px tall, against 38 px without `PlayResY`. The command above ran on in.mp4 in full."
+            "result": "On a blank 1280x546 frame, \"A dragon.\" came out 22 px tall, against 39 px without `PlayResY`. The command above ran on in.mp4 in full."
           }
         ]
       },
@@ -521,19 +529,19 @@
             "code": "ffmpeg -i in.mp4 -vf \"subtitles=D:/rendobar/_recipe-media/cdn/add-subtitles/subs.srt\" -c:a copy out.mp4"
           },
           {
-            "result": "Unable to parse option value \"/rendobar/_recipe-media/cdn/add-subtitles/subs.srt\" as image size"
+            "result": "Unable to parse \"original_size\" option value \"/rendobar/_recipe-media/cdn/add-subtitles/subs.srt\" as image size"
           },
           {
-            "p": "Escape the colon and quote the path inside the filter:"
+            "p": "Escape the colon and quote the path inside the filter. The pin is a Linux build with no drive letters, so we ran this on a folder named `clips:2026`, which has the same colon:"
           },
           {
-            "code": "ffmpeg -i in.mp4 -vf \"subtitles='D\\:/rendobar/_recipe-media/cdn/add-subtitles/subs.srt'\" -c:a copy out.mp4"
+            "code": "ffmpeg -i in.mp4 -vf \"subtitles='/tmp/clips\\:2026/subs.srt'\" -c:a copy out.mp4"
           },
           {
-            "result": "Runs and burns the subtitles. A relative path with no drive letter, like `subs.srt`, needs neither."
+            "result": "Runs and burns the subtitles, with output byte for byte the same as the burn above. A path with no colon, like `subs.srt`, needs neither."
           },
           {
-            "p": "An `https` URL has the same colon problem. [Burning subtitles into a video with FFmpeg](/blog/ffmpeg-burn-subtitles/) covers the escaping for paths and URLs, the place most raw burn attempts in our job history broke."
+            "p": "An `https` URL has the same colon problem. Unescaped, `subtitles=https://cdn.rendobar.com/examples/add-subtitles/subs.srt` failed with the same `original_size` error. [Burning subtitles into a video with FFmpeg](/blog/ffmpeg-burn-subtitles/) covers the escaping for paths and URLs."
           }
         ]
       }
@@ -4196,7 +4204,8 @@
     "short": "Crop a video",
     "description": "Run the FFmpeg crop commands for a region, a centre square, 16:9 to 9:16 vertical and black bar removal, each tested with before and after frames.",
     "lede": "Use `-vf crop=w:h:x:y`. The first two numbers are the size to keep, the last two are where its top-left corner sits. Leave out `x:y` and FFmpeg takes the middle of the frame. Crop always re-encodes the video, and the audio can be copied as it is.",
-    "measured": "2026-11-15",
+    "measured": "2026-12-23",
+    "ffmpegVersion": "n9.0.2-62-gac1c6e003f",
     "inputs": [
       {
         "name": "in.mp4",
@@ -4217,8 +4226,8 @@
           "slug": "region",
           "task": "Crop an area out of the frame",
           "command": "ffmpeg -i in.mp4 -vf crop=480:270:560:40 -c:a copy out.mp4",
-          "ms": 384,
-          "bytes": 551821,
+          "ms": 314,
+          "bytes": 551807,
           "seconds": 10,
           "result": "480x270, the area that starts 560 px from the left and 40 px from the top. Audio copied.",
           "mode": "encode"
@@ -4241,8 +4250,8 @@
           "slug": "vertical",
           "task": "Crop 16:9 or wider to vertical 9:16",
           "command": "ffmpeg -i in.mp4 -vf crop=ih*9/16:ih:640:0 -c:a copy out.mp4",
-          "ms": 390,
-          "bytes": 748614,
+          "ms": 371,
+          "bytes": 748600,
           "seconds": 10,
           "result": "306x546, full height, starting 640 px in where the girl stands. `ih*9/16` is 307.1, and crop rounded it to 306.",
           "mode": "encode"
@@ -4340,8 +4349,8 @@
         "slug": "vertical-center",
         "task": "Crop the centre to 9:16",
         "command": "ffmpeg -i in.mp4 -vf crop=ih*9/16:ih -c:a copy out.mp4",
-        "ms": 385,
-        "bytes": 739973,
+        "ms": 358,
+        "bytes": 739959,
         "seconds": 10,
         "result": "306x546 from the middle of the frame, x 487. Fine when the subject is centred. Here it cut the girl in half.",
         "mode": "encode"
@@ -4350,8 +4359,8 @@
         "slug": "square",
         "task": "Crop to a centred square",
         "command": "ffmpeg -i in.mp4 -vf crop=ih:ih -c:a copy out.mp4",
-        "ms": 542,
-        "bytes": 1106591,
+        "ms": 543,
+        "bytes": 1106577,
         "seconds": 10,
         "result": "546x546, the middle of the frame. For a wide video the height is the short side.",
         "mode": "encode"
@@ -4360,8 +4369,8 @@
         "slug": "to-16-9",
         "task": "Crop a wider video to 16:9",
         "command": "ffmpeg -i in.mp4 -vf crop=ih*16/9:ih -c:a copy out.mp4",
-        "ms": 759,
-        "bytes": 1470359,
+        "ms": 749,
+        "bytes": 1470345,
         "seconds": 10,
         "result": "970x546, 155 px off each side of the 2.35:1 frame.",
         "mode": "encode"
@@ -4370,18 +4379,28 @@
         "slug": "edges",
         "task": "Trim 50 px off every edge",
         "command": "ffmpeg -i in.mp4 -vf crop=iw-100:ih-100 -c:a copy out.mp4",
-        "ms": 738,
-        "bytes": 1369789,
+        "ms": 681,
+        "bytes": 1369775,
         "seconds": 10,
         "result": "1180x446. Centred, so 50 px go from each side.",
+        "mode": "encode"
+      },
+      {
+        "slug": "left-half",
+        "task": "Keep the left half",
+        "command": "ffmpeg -i in.mp4 -vf crop=iw/2:ih:0:0 -c:a copy out.mp4",
+        "ms": 492,
+        "bytes": 924517,
+        "seconds": 10,
+        "result": "640x546. `iw/2` is half the input width, and `0:0` pins the corner to the top-left.",
         "mode": "encode"
       },
       {
         "slug": "phone",
         "task": "Crop to 9:16 and scale to 1080x1920",
         "command": "ffmpeg -i in.mp4 -vf crop=ih*9/16:ih:640:0,scale=1080:1920,setsar=1 -c:a copy out.mp4",
-        "ms": 2591,
-        "bytes": 3886586,
+        "ms": 2713,
+        "bytes": 3886572,
         "seconds": 10,
         "result": "1080x1920 with square pixels. The 306 px crop is blown up 3.5 times, so it is soft. Crop from the highest resolution you have.",
         "mode": "encode"
@@ -4390,7 +4409,7 @@
         "slug": "detect",
         "task": "Find the black bars",
         "command": "ffmpeg -i letterbox.mp4 -vf cropdetect=round=2 -f null -",
-        "ms": 158,
+        "ms": 187,
         "bytes": 0,
         "result": "Prints a `crop=` line per frame. It settled on `crop=1280:546:0:86` once the shot brightened, 5 s in. Read the last line.",
         "mode": "probe"
@@ -4399,8 +4418,8 @@
         "slug": "remove-bars",
         "task": "Remove the black bars",
         "command": "ffmpeg -i letterbox.mp4 -vf crop=1280:546:0:86 -c:a copy out.mp4",
-        "ms": 940,
-        "bytes": 1656135,
+        "ms": 863,
+        "bytes": 1656121,
         "seconds": 10,
         "result": "1280x546. Rows 86 and 631 of the input were the first and last rows of picture, so nothing was lost.",
         "mode": "encode"
@@ -4409,7 +4428,7 @@
         "slug": "no-reencode",
         "task": "Crop without re-encoding",
         "command": "ffmpeg -i in.mp4 -c copy -bsf:v h264_metadata=crop_left=640:crop_right=334 out.mp4",
-        "ms": 82,
+        "ms": 14,
         "bytes": 3142989,
         "seconds": 10,
         "result": "Reads as 306x546 in ffprobe and in Chrome. The file is as big as the input, because the full frame is still in it.",
@@ -4432,6 +4451,9 @@
           },
           {
             "code": "ffmpeg -ss 3 -i in.mp4 -frames:v 1 frame.png"
+          },
+          {
+            "result": "A 1280x546 PNG of the frame 3 s in, the one the proof above uses to place the crops."
           }
         ]
       },
@@ -4446,7 +4468,7 @@
             "code": "ffmpeg -i in.mp4 -c copy -bsf:v h264_metadata=crop_left=640:crop_right=334 out.mp4"
           },
           {
-            "result": "ffprobe reported 306x546, and Chrome played it at 306x546 with the girl in frame. The file was 3.1 MB, the same as the input. The re-encoded crop of the same area was 0.75 MB."
+            "result": "ffprobe reported 306x546, and Chrome 159 played it at 306x546 with the girl in frame. The file was 3.1 MB, the same as the input. The re-encoded crop of the same area was 0.75 MB."
           },
           {
             "p": "The cropped-away pixels are still in the file and still downloaded. Use it when you need the original quality and speed matters more than size. HEVC has the same thing as `hevc_metadata`."
@@ -4779,9 +4801,9 @@
     "category": "audio",
     "title": "Extract audio from a video with FFmpeg",
     "short": "Extract audio",
-    "description": "Extract the audio from a video with FFmpeg, copied untouched to .m4a or converted to MP3, WAV or FLAC, every command run on the same 2-minute clip.",
-    "lede": "Add `-vn` to drop the video and `-c:a copy` to keep the audio exactly as it is, in a file type that fits its codec (`.m4a` for the AAC inside most MP4 files). Re-encode with `libmp3lame` when something needs MP3. Every command below ran on the same 2-minute clip.",
-    "measured": "2026-11-15",
+    "description": "Extract the audio from a video with FFmpeg, copied untouched to .m4a or converted to MP3, Opus, WAV or FLAC, every command run on the same 2-minute clip.",
+    "lede": "Run `ffmpeg -i in.mp4 -vn -c:a copy out.m4a`. The `-vn` drops the video and `-c:a copy` keeps the audio exactly as it is, in a file type that fits its codec (`.m4a` for the AAC inside most MP4 files). Re-encode with `libmp3lame` when something needs MP3. Every command below ran on the same 2-minute clip.",
+    "measured": "2026-12-19",
     "inputs": [
       {
         "name": "in.mp4",
@@ -4802,7 +4824,7 @@
           "slug": "copy",
           "task": "Extract the audio without re-encoding",
           "command": "ffmpeg -i in.mp4 -vn -c:a copy out.m4a",
-          "ms": 80,
+          "ms": 90,
           "bytes": 2501843,
           "seconds": 120,
           "result": "120.0 s of AAC, no video. The audio packets are the source's, byte for byte.",
@@ -4822,8 +4844,8 @@
           "slug": "mp3",
           "task": "Convert the audio to MP3",
           "command": "ffmpeg -i in.mp4 -vn -c:a libmp3lame -q:a 2 out.mp3",
-          "ms": 923,
-          "bytes": 2537811,
+          "ms": 680,
+          "bytes": 2537859,
           "seconds": 120,
           "result": "MP3 at 169 kb/s average, 48 kHz stereo. Slightly larger than the copied AAC.",
           "mode": "encode"
@@ -4886,7 +4908,7 @@
         "slug": "wav",
         "task": "Extract the audio to WAV",
         "command": "ffmpeg -i in.mp4 -vn -c:a pcm_s16le out.wav",
-        "ms": 131,
+        "ms": 180,
         "bytes": 23040078,
         "seconds": 120,
         "result": "16-bit PCM, 48 kHz stereo. Uncompressed, so 9.2 times the size of the copied AAC.",
@@ -4896,7 +4918,7 @@
         "slug": "speech",
         "task": "Extract 16 kHz mono WAV for speech-to-text",
         "command": "ffmpeg -i in.mp4 -vn -ac 1 -ar 16000 -c:a pcm_s16le out.wav",
-        "ms": 130,
+        "ms": 160,
         "bytes": 3840078,
         "seconds": 120,
         "result": "One channel at 16 kHz, 16-bit. A sixth of the stereo 48 kHz WAV.",
@@ -4906,7 +4928,7 @@
         "slug": "cbr",
         "task": "Convert to MP3 at a fixed bitrate",
         "command": "ffmpeg -i in.mp4 -vn -c:a libmp3lame -b:a 192k out.mp3",
-        "ms": 1088,
+        "ms": 1060,
         "bytes": 2881299,
         "seconds": 120,
         "result": "Constant 192 kb/s. Use `-b:a` only when something asks for a fixed rate.",
@@ -4916,17 +4938,27 @@
         "slug": "flac",
         "task": "Extract the audio to FLAC",
         "command": "ffmpeg -i in.mp4 -vn -c:a flac out.flac",
-        "ms": 229,
-        "bytes": 17519530,
+        "ms": 260,
+        "bytes": 17677368,
         "seconds": 120,
         "result": "Lossless FLAC of the decoded AAC. It cannot restore what AAC removed, and it is 7 times larger.",
+        "mode": "encode"
+      },
+      {
+        "slug": "opus",
+        "task": "Extract the audio to Opus",
+        "command": "ffmpeg -i in.mp4 -vn -c:a libopus -b:a 96k out.opus",
+        "ms": 760,
+        "bytes": 1351201,
+        "seconds": 120,
+        "result": "Opus at 90 kb/s average, 48 kHz stereo. 1.4 MB against the 2.5 MB of the copied AAC.",
         "mode": "encode"
       },
       {
         "slug": "part",
         "task": "Extract 30 seconds of audio from 1:05",
         "command": "ffmpeg -ss 65 -i in.mp4 -t 30 -vn -c:a libmp3lame -q:a 2 out.mp3",
-        "ms": 287,
+        "ms": 190,
         "bytes": 615507,
         "seconds": 30,
         "result": "1:05 to 1:35 as MP3, exactly 30.0 s.",
@@ -4936,7 +4968,7 @@
         "slug": "second-track",
         "task": "Extract the second audio track",
         "command": "ffmpeg -i tracks.mkv -map 0:a:1 -c:a copy out.ac3",
-        "ms": 77,
+        "ms": 110,
         "bytes": 720000,
         "seconds": 60,
         "result": "The mono AC-3 track at 96 kb/s, copied. `0:a:1` means the second audio track.",
@@ -4946,8 +4978,8 @@
         "slug": "all-tracks",
         "task": "Extract every audio track into one file",
         "command": "ffmpeg -i tracks.mkv -map 0:a -c:a copy out.mka",
-        "ms": 83,
-        "bytes": 2019214,
+        "ms": 140,
+        "bytes": 2019222,
         "seconds": 60.03,
         "result": "Both tracks, AAC stereo and AC-3 mono, copied into one Matroska audio file.",
         "mode": "copy"
@@ -6040,14 +6072,18 @@
       {
         "name": "in.m3u8",
         "url": "https://cdn.rendobar.com/examples/hls-to-mp4/in.m3u8",
-        "what": "VOD playlist of 36 s of Sintel, six 6 s MPEG-TS segments (in0.ts to in5.ts), 1280x546, H.264 + AAC"
+        "what": "VOD playlist of 36 s of Sintel, six 6 s MPEG-TS segments (in0.ts to in5.ts), 1280x546, H.264 + AAC",
+        "via": [
+          "master.m3u8"
+        ]
       },
       {
         "name": "in0.ts",
         "url": "https://cdn.rendobar.com/examples/hls-to-mp4/in0.ts",
         "what": "Segment 1 of in.m3u8",
         "via": [
-          "in.m3u8"
+          "in.m3u8",
+          "master.m3u8"
         ]
       },
       {
@@ -6055,7 +6091,8 @@
         "url": "https://cdn.rendobar.com/examples/hls-to-mp4/in1.ts",
         "what": "Segment 2 of in.m3u8",
         "via": [
-          "in.m3u8"
+          "in.m3u8",
+          "master.m3u8"
         ]
       },
       {
@@ -6063,7 +6100,8 @@
         "url": "https://cdn.rendobar.com/examples/hls-to-mp4/in2.ts",
         "what": "Segment 3 of in.m3u8",
         "via": [
-          "in.m3u8"
+          "in.m3u8",
+          "master.m3u8"
         ]
       },
       {
@@ -6071,7 +6109,8 @@
         "url": "https://cdn.rendobar.com/examples/hls-to-mp4/in3.ts",
         "what": "Segment 4 of in.m3u8",
         "via": [
-          "in.m3u8"
+          "in.m3u8",
+          "master.m3u8"
         ]
       },
       {
@@ -6079,7 +6118,8 @@
         "url": "https://cdn.rendobar.com/examples/hls-to-mp4/in4.ts",
         "what": "Segment 5 of in.m3u8",
         "via": [
-          "in.m3u8"
+          "in.m3u8",
+          "master.m3u8"
         ]
       },
       {
@@ -6087,7 +6127,8 @@
         "url": "https://cdn.rendobar.com/examples/hls-to-mp4/in5.ts",
         "what": "Segment 6 of in.m3u8",
         "via": [
-          "in.m3u8"
+          "in.m3u8",
+          "master.m3u8"
         ]
       },
       {
@@ -6096,14 +6137,182 @@
         "what": "Master playlist with two variants: in.m3u8 (1280x546) and v1.m3u8 (640x272)"
       },
       {
+        "name": "v1.m3u8",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/v1.m3u8",
+        "what": "The 640x272 rendition, six 6 s MPEG-TS segments (v1_0.ts to v1_5.ts), H.264 + AAC",
+        "via": [
+          "master.m3u8"
+        ]
+      },
+      {
+        "name": "v1_0.ts",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/v1_0.ts",
+        "what": "Segment 1 of v1.m3u8",
+        "via": [
+          "master.m3u8"
+        ]
+      },
+      {
+        "name": "v1_1.ts",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/v1_1.ts",
+        "what": "Segment 2 of v1.m3u8",
+        "via": [
+          "master.m3u8"
+        ]
+      },
+      {
+        "name": "v1_2.ts",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/v1_2.ts",
+        "what": "Segment 3 of v1.m3u8",
+        "via": [
+          "master.m3u8"
+        ]
+      },
+      {
+        "name": "v1_3.ts",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/v1_3.ts",
+        "what": "Segment 4 of v1.m3u8",
+        "via": [
+          "master.m3u8"
+        ]
+      },
+      {
+        "name": "v1_4.ts",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/v1_4.ts",
+        "what": "Segment 5 of v1.m3u8",
+        "via": [
+          "master.m3u8"
+        ]
+      },
+      {
+        "name": "v1_5.ts",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/v1_5.ts",
+        "what": "Segment 6 of v1.m3u8",
+        "via": [
+          "master.m3u8"
+        ]
+      },
+      {
         "name": "fmp4.m3u8",
         "url": "https://cdn.rendobar.com/examples/hls-to-mp4/fmp4.m3u8",
         "what": "The 1280x546 rendition with fragmented-MP4 segments: init.mp4 and fmp4_0.m4s to fmp4_5.m4s"
       },
       {
+        "name": "init.mp4",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/init.mp4",
+        "what": "Initialization segment of fmp4.m3u8",
+        "via": [
+          "fmp4.m3u8"
+        ]
+      },
+      {
+        "name": "fmp4_0.m4s",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_0.m4s",
+        "what": "Segment 1 of fmp4.m3u8",
+        "via": [
+          "fmp4.m3u8"
+        ]
+      },
+      {
+        "name": "fmp4_1.m4s",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_1.m4s",
+        "what": "Segment 2 of fmp4.m3u8",
+        "via": [
+          "fmp4.m3u8"
+        ]
+      },
+      {
+        "name": "fmp4_2.m4s",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_2.m4s",
+        "what": "Segment 3 of fmp4.m3u8",
+        "via": [
+          "fmp4.m3u8"
+        ]
+      },
+      {
+        "name": "fmp4_3.m4s",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_3.m4s",
+        "what": "Segment 4 of fmp4.m3u8",
+        "via": [
+          "fmp4.m3u8"
+        ]
+      },
+      {
+        "name": "fmp4_4.m4s",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_4.m4s",
+        "what": "Segment 5 of fmp4.m3u8",
+        "via": [
+          "fmp4.m3u8"
+        ]
+      },
+      {
+        "name": "fmp4_5.m4s",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/fmp4_5.m4s",
+        "what": "Segment 6 of fmp4.m3u8",
+        "via": [
+          "fmp4.m3u8"
+        ]
+      },
+      {
         "name": "enc.m3u8",
         "url": "https://cdn.rendobar.com/examples/hls-to-mp4/enc.m3u8",
         "what": "The 1280x546 rendition encrypted with AES-128, key in enc.key next to it"
+      },
+      {
+        "name": "enc.key",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/enc.key",
+        "what": "The 16-byte AES-128 key enc.m3u8 points at",
+        "via": [
+          "enc.m3u8"
+        ]
+      },
+      {
+        "name": "enc0.ts",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/enc0.ts",
+        "what": "Segment 1 of enc.m3u8",
+        "via": [
+          "enc.m3u8"
+        ]
+      },
+      {
+        "name": "enc1.ts",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/enc1.ts",
+        "what": "Segment 2 of enc.m3u8",
+        "via": [
+          "enc.m3u8"
+        ]
+      },
+      {
+        "name": "enc2.ts",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/enc2.ts",
+        "what": "Segment 3 of enc.m3u8",
+        "via": [
+          "enc.m3u8"
+        ]
+      },
+      {
+        "name": "enc3.ts",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/enc3.ts",
+        "what": "Segment 4 of enc.m3u8",
+        "via": [
+          "enc.m3u8"
+        ]
+      },
+      {
+        "name": "enc4.ts",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/enc4.ts",
+        "what": "Segment 5 of enc.m3u8",
+        "via": [
+          "enc.m3u8"
+        ]
+      },
+      {
+        "name": "enc5.ts",
+        "url": "https://cdn.rendobar.com/examples/hls-to-mp4/enc5.ts",
+        "what": "Segment 6 of enc.m3u8",
+        "via": [
+          "enc.m3u8"
+        ]
       }
     ],
     "answer": [
@@ -6138,9 +6347,9 @@
           "slug": "rendition",
           "task": "Pick one quality from a master playlist",
           "command": "ffmpeg -i master.m3u8 -map 0:p:1 -c copy out.mp4",
-          "ms": 91,
-          "bytes": 3462509,
-          "seconds": 36.03,
+          "ms": 90,
+          "bytes": 3456130,
+          "seconds": 36.02,
           "result": "The 640x272 rendition with its own audio, 864 frames. `0:p:1` is the second program, the second variant in the master.",
           "mode": "copy"
         },
@@ -6213,9 +6422,9 @@
         "slug": "fmp4",
         "task": "Convert HLS with fMP4 (.m4s) segments",
         "command": "ffmpeg -i fmp4.m3u8 -c copy out.mp4",
-        "ms": 85,
-        "bytes": 10314928,
-        "seconds": 36,
+        "ms": 94,
+        "bytes": 10320965,
+        "seconds": 36.01,
         "result": "Same command, same 864 frames. FFmpeg reads `init.mp4` first, then the six `.m4s` segments.",
         "mode": "copy"
       },
@@ -6223,7 +6432,7 @@
         "slug": "aes",
         "task": "Convert an AES-128 encrypted HLS playlist",
         "command": "ffmpeg -allowed_extensions m3u8,ts,key -i enc.m3u8 -c copy out.mp4",
-        "ms": 89,
+        "ms": 97,
         "bytes": 10320977,
         "seconds": 36.03,
         "result": "Decrypted on the fly. The MP4 has the same MD5 as the one from the unencrypted playlist.",
@@ -8751,13 +8960,244 @@
     "url": "https://rendobar.com/ffmpeg/recipes/picture-in-picture/"
   },
   {
+    "slug": "quiet-ffmpeg-output",
+    "category": "inspect",
+    "title": "Make FFmpeg output quieter",
+    "short": "Make FFmpeg quieter",
+    "description": "Run FFmpeg with -loglevel error to print nothing on success, or add -stats to keep one progress line, with the stderr bytes each flag combination left.",
+    "lede": "Put `-loglevel error` before the input. A command that works then prints nothing, and one that fails still prints why. FFmpeg writes its log to stderr, so the flag changes what you see and leaves the output file as it was. Every command below ran on the same 10-second clip.",
+    "measured": "2026-12-24",
+    "ffmpegVersion": "n9.0.2-62-gac1c6e003f",
+    "inputs": [
+      {
+        "name": "in.mp4",
+        "url": "https://cdn.rendobar.com/examples/crop-video/in.mp4",
+        "what": "10 s of Sintel, 1280x546, 24 fps, H.264 and AAC"
+      }
+    ],
+    "answer": [
+      {
+        "name": "Silent",
+        "when": "Scripts and jobs. Success prints nothing and a failure prints its error.",
+        "run": {
+          "slug": "error",
+          "task": "Print nothing unless something goes wrong",
+          "command": "ffmpeg -loglevel error -i in.mp4 -c:v libx264 -crf 23 -c:a copy out.mp4",
+          "ms": 1029,
+          "bytes": 1705098,
+          "seconds": 10,
+          "result": "Nothing on stderr, 0 bytes, and exit code 0. The output file is the same size as the one the default command wrote.",
+          "mode": "encode"
+        },
+        "facts": [
+          {
+            "k": "stderr",
+            "v": "0 bytes"
+          }
+        ]
+      },
+      {
+        "name": "Progress only",
+        "when": "You want to watch a long encode and nothing else.",
+        "run": {
+          "slug": "progress-only",
+          "task": "Print only the progress line",
+          "command": "ffmpeg -loglevel error -stats -i in.mp4 -c:v libx264 -crf 23 -c:a copy out.mp4",
+          "ms": 1011,
+          "bytes": 1705098,
+          "seconds": 10,
+          "result": "237 bytes on stderr: one running update and the final progress line, and nothing else. The running update ends in a carriage return, so on a terminal the next one overwrites it.",
+          "mode": "encode"
+        },
+        "facts": [
+          {
+            "k": "stderr",
+            "v": "237 bytes"
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "slug": "default",
+        "task": "Print the default log, for comparison",
+        "command": "ffmpeg -i in.mp4 -c:v libx264 -crf 23 -c:a copy out.mp4",
+        "ms": 1121,
+        "bytes": 1705098,
+        "seconds": 10,
+        "result": "6503 bytes on stderr in 67 lines: the version and build banner, the input's streams, the encoder's settings, the progress line and a block of encoder statistics at the end.",
+        "mode": "encode"
+      },
+      {
+        "slug": "banner",
+        "task": "Hide the version and build banner",
+        "command": "ffmpeg -hide_banner -i in.mp4 -c:v libx264 -crf 23 -c:a copy out.mp4",
+        "ms": 1090,
+        "bytes": 1705098,
+        "seconds": 10,
+        "result": "4092 bytes in 57 lines. The version, build, configuration and library lines are gone. The input description, the encoder lines and the progress line stay.",
+        "mode": "encode"
+      },
+      {
+        "slug": "banner-nostats",
+        "task": "Hide the banner and the running progress updates",
+        "command": "ffmpeg -hide_banner -nostats -i in.mp4 -c:v libx264 -crf 23 -c:a copy out.mp4",
+        "ms": 1047,
+        "bytes": 1705098,
+        "seconds": 10,
+        "result": "3974 bytes in 57 lines. The updates printed during the encode are gone, but the final progress line, the input description and every encoder line remain.",
+        "mode": "encode"
+      },
+      {
+        "slug": "error-nostats",
+        "task": "Add -nostats to -loglevel error",
+        "command": "ffmpeg -loglevel error -nostats -i in.mp4 -c:v libx264 -crf 23 -c:a copy out.mp4",
+        "ms": 987,
+        "bytes": 1705098,
+        "seconds": 10,
+        "result": "0 bytes, the same as `-loglevel error` alone. On this build `-nostats` adds nothing at that level.",
+        "mode": "encode"
+      },
+      {
+        "slug": "warning",
+        "task": "Print warnings and errors only",
+        "command": "ffmpeg -loglevel warning -i in.mp4 -c:v libx264 -crf 23 -c:a copy out.mp4",
+        "ms": 1063,
+        "bytes": 1705098,
+        "seconds": 10,
+        "result": "0 bytes. This clip raises no warning, so it looks the same as `error`. The Opus gotcha below shows what `warning` adds.",
+        "mode": "encode"
+      },
+      {
+        "slug": "quiet",
+        "task": "Print nothing at all",
+        "command": "ffmpeg -loglevel quiet -i in.mp4 -c:v libx264 -crf 23 -c:a copy out.mp4",
+        "ms": 1036,
+        "bytes": 1705098,
+        "seconds": 10,
+        "result": "0 bytes and exit code 0, the same as `error` on a command that works. The difference shows when a command fails, below.",
+        "mode": "encode"
+      }
+    ],
+    "gotchas": [
+      {
+        "id": "nostats",
+        "q": "Do I need -nostats with -loglevel error?",
+        "body": [
+          {
+            "p": "Not on this build. With and without `-nostats`, stderr was empty at `-loglevel error`:"
+          },
+          {
+            "code": "ffmpeg -loglevel error -nostats -i in.mp4 -c:v libx264 -crf 23 -c:a copy out.mp4"
+          },
+          {
+            "result": "0 bytes. Without `-nostats` it was also 0 bytes."
+          },
+          {
+            "p": "At the default level the flag removes the progress updates printed during the encode, though the final progress line stays. `-hide_banner` alone left 4092 bytes in 57 lines, and adding `-nostats` left 3974 bytes in the same 57 lines."
+          },
+          {
+            "p": "To keep the progress line while everything else stays quiet, add `-stats`:"
+          },
+          {
+            "code": "ffmpeg -loglevel error -stats -i in.mp4 -c:v libx264 -crf 23 -c:a copy out.mp4"
+          },
+          {
+            "result": "237 bytes: one running update and the final progress line, and nothing else."
+          },
+          {
+            "p": "Only the pinned build n9.0.2-62-gac1c6e003f was run. To check your own build, run the same command with `2> log.txt` and look at the size of the file."
+          }
+        ]
+      },
+      {
+        "id": "failures",
+        "q": "Does -loglevel quiet hide errors?",
+        "body": [
+          {
+            "p": "Yes, and the exit code is then the only sign. Scaling the clip to 641 pixels wide gives libx264 an odd width, which it refuses:"
+          },
+          {
+            "code": "ffmpeg -i in.mp4 -vf scale=641:-2 -c:v libx264 -c:a copy out.mp4"
+          },
+          {
+            "result": "Exit code 187 and 4332 bytes of log in 39 lines."
+          },
+          {
+            "code": "ffmpeg -loglevel error -i in.mp4 -vf scale=641:-2 -c:v libx264 -c:a copy out.mp4"
+          },
+          {
+            "result": "Exit code 187 and 954 bytes in 9 lines. The first line, from libx264, reads `width not divisible by 2 (641x274)` and names the cause."
+          },
+          {
+            "code": "ffmpeg -loglevel quiet -i in.mp4 -vf scale=641:-2 -c:v libx264 -c:a copy out.mp4"
+          },
+          {
+            "result": "Exit code 187 and 0 bytes. Nothing says why it failed."
+          },
+          {
+            "p": "Use `-loglevel error` in scripts so a failure explains itself, and read the exit code either way. [The ffprobe recipe](/ffmpeg/recipes/get-video-info/) measures the same trade-off for `-v quiet` and `-v error`."
+          }
+        ]
+      },
+      {
+        "id": "warnings",
+        "q": "What does -loglevel error leave out?",
+        "body": [
+          {
+            "p": "Warnings. Writing the audio as Opus without a bitrate is allowed, and FFmpeg says what it chose:"
+          },
+          {
+            "code": "ffmpeg -loglevel warning -i in.mp4 -c:v copy -c:a libopus out.mp4"
+          },
+          {
+            "result": "69 bytes in one line from libopus, which ends `No bit rate set. Defaulting to 96000 bps.` The output was 3044220 bytes."
+          },
+          {
+            "code": "ffmpeg -loglevel error -i in.mp4 -c:v copy -c:a libopus out.mp4"
+          },
+          {
+            "result": "0 bytes, and a file of the same size, 3044220 bytes. The one line that told you the bitrate is gone."
+          },
+          {
+            "p": "If a script should notice a default being applied, use `-loglevel warning`. At the default level the same command printed 4227 bytes."
+          }
+        ]
+      },
+      {
+        "id": "speed",
+        "q": "Does a quieter log make FFmpeg faster?",
+        "body": [
+          {
+            "p": "These runs do not show it. The eight encoding rows on this page took between 987 and 1121 ms, best of three, and the default log was the slowest. One clip on one machine cannot say whether that gap is the flags or the machine, so the page makes no speed claim."
+          }
+        ]
+      }
+    ],
+    "related": {
+      "recipes": [
+        "get-video-info",
+        "check-video-corruption",
+        "compress-video"
+      ]
+    },
+    "credit": {
+      "title": "Sintel",
+      "owner": "Blender Foundation",
+      "url": "https://durian.blender.org/",
+      "license": "CC BY 3.0"
+    },
+    "url": "https://rendobar.com/ffmpeg/recipes/quiet-ffmpeg-output/"
+  },
+  {
     "slug": "remove-audio",
     "category": "audio",
     "title": "Remove audio from a video with FFmpeg",
     "short": "Remove audio",
     "description": "Get the FFmpeg commands that remove audio from a video, drop or keep one track, strip subtitles and set the default track, each run on a test file.",
-    "lede": "Add `-an` to drop the audio and `-c:v copy` to keep the video as it is. To remove only some tracks, select everything with `-map 0` and subtract what you do not want, like `-map -0:a:1`. Every command below ran on the same files, and the stream lists come from ffprobe.",
-    "measured": "2026-11-15",
+    "lede": "Add `-an` to drop the audio and `-c:v copy` to keep the video as it is. To remove only some tracks, select everything with `-map 0` and subtract what you do not want, like `-map -0:a:0`. Every command below ran on the same files, and the stream lists come from ffprobe.",
+    "measured": "2026-12-19",
+    "ffmpegVersion": "n9.0.2-62-gac1c6e003f",
     "inputs": [
       {
         "name": "in.mp4",
@@ -8778,7 +9218,7 @@
           "slug": "an",
           "task": "Remove all audio from an MP4",
           "command": "ffmpeg -i in.mp4 -an -c:v copy out.mp4",
-          "ms": 85,
+          "ms": 50,
           "bytes": 7142354,
           "seconds": 60,
           "result": "Video only. The video stream is identical to the input's (same md5).",
@@ -8798,7 +9238,7 @@
           "slug": "map-negative",
           "task": "Remove all audio and keep every other stream",
           "command": "ffmpeg -i in.mkv -map 0 -map -0:a -c copy out.mkv",
-          "ms": 105,
+          "ms": 60,
           "bytes": 7136551,
           "seconds": 60.02,
           "result": "Both audio tracks gone. The video and the subtitle track are still there, copied.",
@@ -8814,7 +9254,7 @@
     ],
     "proof": {
       "title": "The audio that is left",
-      "lede": "Waveforms of the first audio track in each file, one lane per channel.",
+      "lede": "The main answer leaves no audio. These waveforms show what the track commands leave behind: the first audio track in each file, one lane per channel.",
       "shots": [
         {
           "src": "https://cdn.rendobar.com/examples/remove-audio/track-1.png",
@@ -8858,7 +9298,7 @@
         "slug": "video-only",
         "task": "Keep the video stream only",
         "command": "ffmpeg -i in.mkv -map 0:v -c copy out.mkv",
-        "ms": 89,
+        "ms": 60,
         "bytes": 7135734,
         "seconds": 60.02,
         "result": "Video only. The subtitles go too, which `-an` would have kept.",
@@ -8868,17 +9308,27 @@
         "slug": "drop-one",
         "task": "Remove one audio track",
         "command": "ffmpeg -i in.mkv -map 0 -map -0:a:0 -c copy -disposition:a:0 default out.mkv",
-        "ms": 92,
+        "ms": 90,
         "bytes": 7869870,
         "seconds": 60.02,
         "result": "The stereo AAC track is gone. The AC-3 track, now `0:a:0`, is marked default, and the subtitles stay.",
         "mode": "copy"
       },
       {
+        "slug": "by-title",
+        "task": "Remove an audio track by its title",
+        "command": "ffmpeg -i in.mkv -map 0 -map \"-0:a:m:title:Mono (AC-3)\" -c copy out.mkv",
+        "ms": 100,
+        "bytes": 8421305,
+        "seconds": 60.03,
+        "result": "The track titled Mono (AC-3) is gone. The stereo AAC track stays default, with the video and the subtitles.",
+        "mode": "copy"
+      },
+      {
         "slug": "keep-one",
         "task": "Keep one audio track and drop the others",
         "command": "ffmpeg -i in.mkv -map 0:v -map 0:a:1 -c copy out.mkv",
-        "ms": 91,
+        "ms": 80,
         "bytes": 7869055,
         "seconds": 60.02,
         "result": "Video plus the second audio track, the mono AC-3. Nothing else.",
@@ -8888,8 +9338,8 @@
         "slug": "subtitles",
         "task": "Remove subtitles",
         "command": "ffmpeg -i in.mkv -map 0 -map -0:s -c copy out.mkv",
-        "ms": 94,
-        "bytes": 9153787,
+        "ms": 110,
+        "bytes": 9153795,
         "seconds": 60.03,
         "result": "Video and both audio tracks, no subtitle track.",
         "mode": "copy"
@@ -8898,18 +9348,28 @@
         "slug": "default-track",
         "task": "Change the default audio track",
         "command": "ffmpeg -i in.mkv -map 0 -c copy -disposition:a:0 0 -disposition:a:1 default out.mkv",
-        "ms": 97,
-        "bytes": 9154606,
+        "ms": 110,
+        "bytes": 9154614,
         "seconds": 60.03,
         "result": "All streams kept. The AC-3 track is default now and the AAC track is not.",
         "mode": "copy"
       },
       {
+        "slug": "reencode",
+        "task": "Remove audio and re-encode the video",
+        "command": "ffmpeg -i in.mp4 -an out.mp4",
+        "ms": 4750,
+        "bytes": 7288717,
+        "seconds": 60,
+        "result": "Video only, but every frame was decoded and encoded again with libx264. The video stream's md5 no longer matches the input's.",
+        "mode": "encode"
+      },
+      {
         "slug": "silent",
         "task": "Replace the audio with silence",
         "command": "ffmpeg -i in.mp4 -f lavfi -i anullsrc=r=48000:cl=stereo -map 0:v -map 1:a -c:v copy -c:a aac -shortest out.mp4",
-        "ms": 195,
-        "bytes": 7184284,
+        "ms": 160,
+        "bytes": 7184262,
         "seconds": 60,
         "result": "A stereo AAC track of silence, 60.0 s like the video. For players or tools that expect an audio track.",
         "mode": "encode"
@@ -8918,7 +9378,7 @@
         "slug": "list",
         "task": "List the tracks before you pick",
         "command": "ffprobe -v error -show_entries stream=index,codec_type,codec_name,channels:stream_tags=title:stream_disposition=default -of compact in.mkv",
-        "ms": 70,
+        "ms": 17,
         "bytes": 0,
         "result": "Four lines: h264 video at index 0, AAC stereo at 1 (default), AC-3 mono at 2, SubRip at 3.",
         "mode": "probe"
@@ -8934,7 +9394,7 @@
           },
           {
             "list": [
-              "`-an -c copy`: video and subtitles, the same bytes as `-map 0 -map -0:a`.",
+              "`-an -c copy`: video and subtitles, 7,136,551 bytes, the same size as `-map 0 -map -0:a`.",
               "`-map 0 -map -0:a -c copy`: video and subtitles.",
               "`-map 0:v -c copy`: video only."
             ]
@@ -8979,7 +9439,7 @@
             "code": "ffmpeg -i in.mp4 -an out.mp4"
           },
           {
-            "result": "Re-encoded with libx264: 7,288,731 bytes, and the video stream's md5 no longer matches the input. With `-c:v copy` the md5 matches."
+            "result": "Re-encoded with libx264: 7,288,717 bytes, and the video stream's md5 no longer matches the input. With `-c:v copy` the md5 matches."
           }
         ]
       }
