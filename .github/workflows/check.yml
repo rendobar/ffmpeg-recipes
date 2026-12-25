@@ -26,9 +26,15 @@ jobs:
         with:
           node-version: 22
       - name: Install FFmpeg ${{ matrix.ffmpeg }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # The newest build of this release branch, taken from the latest release by file name. The
+        # releases/download/latest/ URL answers 404 for a while each day, while that release is replaced.
         run: |
-          build="ffmpeg-n${{ matrix.ffmpeg }}-latest-linux64-gpl-${{ matrix.ffmpeg }}"
-          curl -fsSL "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/$build.tar.xz" | tar -xJ -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/$build/bin" >> "$GITHUB_PATH"
+          gh release download --repo BtbN/FFmpeg-Builds --dir "$RUNNER_TEMP/ffmpeg" \
+            --pattern "ffmpeg-n${{ matrix.ffmpeg }}*-linux64-gpl-${{ matrix.ffmpeg }}.tar.xz"
+          tar -xJf "$RUNNER_TEMP"/ffmpeg/*.tar.xz -C "$RUNNER_TEMP/ffmpeg" --strip-components=1
+          echo "$RUNNER_TEMP/ffmpeg/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/ffmpeg/bin/ffmpeg" -version | head -1
       # Answers only on pushes and pull requests; every variant on the weekly and manual runs.
       - run: node scripts/check.mjs ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '--all' || '' }}
