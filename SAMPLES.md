@@ -15,7 +15,7 @@ ffmpeg -i https://cdn.rendobar.com/samples/sintel-720p-20s.mp4 -t 5 -c copy clip
 | [`sintel-720p-20s.mp4`](https://cdn.rendobar.com/samples/sintel-720p-20s.mp4) | 20 s, 1280x720, 24 fps, H.264 and AAC stereo | 6.4 MB |
 | [`sintel-360p-10s.mp4`](https://cdn.rendobar.com/samples/sintel-360p-10s.mp4) | 10 s, 640x360, 24 fps, H.264 and AAC stereo | 1.9 MB |
 | [`sintel-1920x818-10s.mp4`](https://cdn.rendobar.com/samples/sintel-1920x818-10s.mp4) | 10 s, 1920x818, 24 fps, H.264 and AAC stereo | 13.2 MB |
-| [`sintel-vertical-720x1280-8s.mp4`](https://cdn.rendobar.com/samples/sintel-vertical-720x1280-8s.mp4) | 8.5 s cropped to 9:16, 720x1280, 24 fps, H.264 and AAC stereo | 2.9 MB |
+| [`sintel-vertical-720x1280-8s.mp4`](https://cdn.rendobar.com/samples/sintel-vertical-720x1280-8s.mp4) | 8 s cropped to 9:16, 720x1280, 24 fps, H.264 and AAC stereo | 3.3 MB |
 | [`sintel-1280x546-40s.mp4`](https://cdn.rendobar.com/samples/sintel-1280x546-40s.mp4) | The first 40 s of the film, 1280x546, 24 fps, H.264 and AAC stereo | 7.8 MB |
 | [`sintel-1280x546-40s.srt`](https://cdn.rendobar.com/samples/sintel-1280x546-40s.srt) | English subtitles for that 40 s clip, 10 cues, SubRip in UTF-8 | 656 B |
 | [`sintel-1280x546-30s.webm`](https://cdn.rendobar.com/samples/sintel-1280x546-30s.webm) | 30 s, 1280x546, 24 fps, VP9 and Opus | 2.0 MB |
@@ -25,7 +25,7 @@ ffmpeg -i https://cdn.rendobar.com/samples/sintel-720p-20s.mp4 -t 5 -c copy clip
 | [`sintel-dialogue-60s.mp3`](https://cdn.rendobar.com/samples/sintel-dialogue-60s.mp3) | 60 s of dialogue, MP3 at 128 kb/s, 48 kHz stereo | 961 KB |
 | [`sintel-frame-1280x720.jpg`](https://cdn.rendobar.com/samples/sintel-frame-1280x720.jpg) | One frame of the film, 1280x720 JPEG | 163 KB |
 | [`sintel-frame-1280x546.png`](https://cdn.rendobar.com/samples/sintel-frame-1280x546.png) | One frame of the film, 1280x546 PNG | 849 KB |
-| [`rendobar-mark-512.png`](https://cdn.rendobar.com/samples/rendobar-mark-512.png) | The Rendobar mark, white on transparent, 512x512 RGBA PNG, for overlay tests | 13 KB |
+| [`rendobar-logo-white-512x512.png`](https://cdn.rendobar.com/samples/rendobar-logo-white-512x512.png) | The Rendobar logo, white on transparent, 512x512 RGBA PNG, for overlay tests | 13 KB |
 
 The HLS playlist reads its segments from the folder it sits in, so give FFmpeg the URL. A downloaded copy of the playlist alone has no segments to read.
 
